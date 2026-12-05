@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>UPチンチロ</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <div class="table" id="stage">
+    <svg id="aim" class="aim"></svg>
+    <div id="power" class="power"></div>
+    <div id="seats"></div>
+    <div id="bigres" class="bigres"></div>
+    <!-- 左上: うーこの部屋 共通のハンバーガー(shared/sidebar.js が置く)。右上: 言語、その下にルール・ランキング・退出 -->
+    <div class="top-right">
+      <div class="lang-switch" id="lang-switch"><button type="button" class="on" data-lang="ja">JP</button><button type="button" data-lang="en">EN</button></div>
+      <button type="button" class="pill-btn" id="howto-open">ルール</button>
+      <button type="button" class="pill-btn" id="rank-open">ランキング</button>
+      <button type="button" class="pill-btn leave-btn" id="leave-open" hidden>退出</button>
+    </div>
+    <div class="overlay rules" id="rank-ov" hidden>
+      <div class="panel">
+        <h2>収支ランキング</h2>
+        <div class="rank-tabs" id="rank-tabs"><button type="button" class="on" data-tab="month">今月</button><button type="button" data-tab="all">累計</button></div>
+        <p class="rank-note" id="rank-desc"></p>
+        <ol class="rank-list" id="rank-list"></ol>
+        <div class="rank-me" id="rank-me"></div>
+        <p class="rank-note" id="rank-time"></p>
+        <div class="controls"><button type="button" class="primary" id="rank-close">閉じる</button></div>
+      </div>
+    </div>
+    <div class="overlay rules" id="howto-ov" hidden>
+      <div class="panel">
+        <h2>ルール</h2>
+        <h3 class="rule-sub">役一覧</h3>
+        <table class="rule-table">
+          <tr><th>役（強い順）</th><th>出目</th><th style="text-align:right">勝った時</th></tr>
+          <tr class="strong"><td class="n">ピンゾロ</td><td class="d">1・1・1</td><td class="x">5倍</td></tr>
+          <tr class="strong"><td class="n">ゾロ目</td><td class="d">6・6・6〜2・2・2</td><td class="x">3倍</td></tr>
+          <tr class="strong"><td class="n">シゴロ</td><td class="d">4・5・6</td><td class="x">2倍</td></tr>
+          <tr><td class="n">目（6〜1）</td><td class="d">5・5・6 なら「6の目」</td><td class="x">1倍</td></tr>
+          <tr class="bad"><td class="n">目なし</td><td class="d">役が出ない／ションベン</td><td class="x">1倍</td></tr>
+          <tr class="bad"><td class="n">ヒフミ</td><td class="d">1・2・3</td><td class="x">負けると2倍</td></tr>
+        </table>
+        <h3 class="rule-sub">遊び方</h3>
+        <ul class="rule-notes">
+          <li>あなたとCPU3人の4人で遊びます。親は1局ごとに順番に回り、親が一周（4局）したら1回の終わりです。</li>
+          <li>入る時に入場料を払います。持ちUPが入場ラインより少ないと入れません。</li>
+          <li>どんぶりの上をなぞって離すと、サイコロを振ります。なぞった長さが勢いです。</li>
+          <li>ゾロ目は数字が大きいほど強く、目も数字が大きいほど強いです。</li>
+          <li>同じ2つと違う1つが出たら、違う1つの数字が「目」になります。</li>
+          <li>役が出るまで3回まで振れます。3回とも出なければ「目なし」です。</li>
+          <li>どんぶりの外にこぼれた（ションベン）時は、目なしと同じです。振り直せます。</li>
+          <li>親が役を出しても、子は全員振ります。親と子を比べて、強い方の勝ちです。同じ強さは引き分けです。</li>
+          <li>払うUP ＝ 卓のレート × 勝った役の倍率。負けた側がヒフミなら、さらに2倍です（いちばん大きくて10倍）。</li>
+          <li>途中で持ちUPが0になったら、その局で退場です。</li>
+          <li>途中で「退出」すると、残りは自動で振って精算し、ペナルティとして卓のレートの3倍のUPを払います。ページを閉じて1時間戻らなかった時も同じです（1時間以内に戻れば続きから遊べます）。</li>
+          <li>遊ぶには、アカウントセンターでのログインが必要です。</li>
+        </ul>
+        <p class="rule-caution">UPは「うーこの部屋」の中だけで使うポイントです。お金や景品に換えることはできません。</p>
+        <div class="controls"><button type="button" class="primary" id="howto-close">閉じる</button></div>
+      </div>
+    </div>
+    <div class="overlay" id="start-ov">
+      <div class="panel">
+        <h2>卓を選ぶ</h2>
+        <p>持っているUP：<b id="my-up-start">0</b>UP</p>
+        <div class="tables" id="table-list"></div>
+        <p>親が一周（4局）で1回です。途中で持ちUPが0になったら、その局で退場です。</p>
+      </div>
+    </div>
+    <div class="overlay" id="end-ov" hidden>
+      <div class="panel">
+        <h2 id="end-title">結果</h2>
+        <div class="sum" id="end-sum"></div>
+        <p id="end-detail"></p>
+        <div class="controls"><button class="primary" id="again">もう一度</button></div>
+      </div>
+    </div>
+      <div id="banner" class="banner">読み込み中…</div>
+    <!-- フッター: いつものアカウント表示(本番は 24_AccountCenter/account-status.js) -->
+    <div class="foot" id="foot"><span id="uko-account-status-slot"></span><span class="foot-up">持ちUP <b id="foot-up">-</b></span></div>
+    <div class="overlay" id="leave-ov" hidden>
+      <div class="panel">
+        <h2>退出しますか？</h2>
+        <p id="leave-text"></p>
+        <div class="controls"><button type="button" id="leave-no">続ける</button><button type="button" class="primary" id="leave-yes">退出する</button></div>
+      </div>
+    </div>
+    <!-- 音と演出の決まった設定(試作で選んだもの)。画面には出さない -->
+    <div hidden>
+      <select id="speed"><option value="1" selected>ふつう</option></select>
+      <select id="sound"></select>
+      <select id="doon-type"></select>
+      <select id="settle-delay"><option value="0.2" selected>0.2</option></select>
+      <select id="doon-tempo"><option value="300" selected>ふつう</option></select>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+<span id="site-version" class="site-version">v1.00</span>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module" src="script.js?v=1"></script>
+<script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
+<script type="module" src="https://uko05.github.io/24_AccountCenter/account-status.js"></script>
+</body>
+</html>
