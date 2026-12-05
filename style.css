@@ -217,3 +217,4 @@
     #howto-ov .rule-sub { margin-top: 6px; }
     #howto-ov h2 { margin-bottom: 2px; }
   }
+  .boost-note { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: rgba(217,164,65,0.16); color: #ffd35a !important; font-weight: bold; font-size: 0.85rem; }

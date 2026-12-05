@@ -1177,6 +1177,9 @@ function showStart(notice = '') {
       <div class="need-links"><a class="link-btn" href="https://uko05.github.io/08_UPoint/" target="_blank" rel="noopener">${tx('ミッションでUPを集める', 'Earn UP with missions')}</a>
       <a class="link-btn" href="https://uko05.github.io/14_GenshinOmikuji/" target="_blank" rel="noopener">${tx('おみくじでUPを集める', 'Earn UP with Omikuji')}</a></div>`);
   }
+  // はじめてのボーナス(最初の3回はいい役が出やすい。サーバーの BOOST_GAMES と同じ)
+  const left = 3 - (Number(me.chinchiro?.games) || 0);
+  if (left > 0) list.insertAdjacentHTML('afterbegin', `<p class="boost-note">${tx(`はじめてのボーナス：あと${left}回は、いい役が出やすくなります`, `Beginner bonus: good hands are more likely for ${left} more game${left > 1 ? 's' : ''}`)}</p>`);
   if (noticeText) list.insertAdjacentHTML('afterbegin', `<p class="need">${esc(noticeText)}</p>`);
   clearDice(); SEATS.forEach((s, i) => setHand(i, null, 0)); net.fill(0); refreshSeats();
   banner(() => (me.role === 'admin' ? tx('卓を選んでください', 'Choose a table') : tx('ただいま準備中です', 'Coming soon')));
