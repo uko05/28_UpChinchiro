@@ -1167,7 +1167,7 @@ function showStart(notice = '') {
     const ok = me.up >= t.line;
     b.className = 'table-btn' + (ok ? ' primary' : '');
     b.disabled = !ok;
-    b.innerHTML = tx(`<b>${t.rate}UP卓</b><span>入場ライン ${t.line.toLocaleString()}UP・入場料なし</span>`, `<b>${t.rate} UP table</b><span>Min. ${t.line.toLocaleString()} UP · No entry fee</span>`)
+    b.innerHTML = tx(`<b>${t.rate}UP卓</b><span>入場ライン ${t.line.toLocaleString()}UP</span>`, `<b>${t.rate} UP table</b><span>Min. ${t.line.toLocaleString()} UP</span>`)
       + (ok ? '' : `<span class="short">${tx(`あと ${(t.line - me.up).toLocaleString()}UP`, `${(t.line - me.up).toLocaleString()} UP short`)}</span>`);
     b.addEventListener('click', () => startGame(t));
     list.appendChild(b);

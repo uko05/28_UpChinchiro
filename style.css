@@ -168,8 +168,9 @@
   .tables { display: grid; gap: 10px; margin-top: 12px; }
   .table-btn { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
   .table-btn b { font-size: 1.05rem; color: var(--text); white-space: nowrap; }
-  @media (max-width: 520px) { .table-btn { flex-direction: column; align-items: flex-start; gap: 2px; } .table-btn span { color: rgba(42,26,8,0.8); } }
+  @media (max-width: 520px) { .table-btn { flex-direction: column; align-items: flex-start; gap: 2px; } }
   .table-btn span { color: var(--muted); font-size: 0.8rem; }
+  .table-btn.primary span { color: #3a2208; font-weight: bold; }   /* 黄色いボタンの上でも読める濃い茶色(2026-12-06) */
   button, select { font: inherit; font-family: inherit; border-radius: 10px; border: 1px solid #6b5640; background: #33281f; color: var(--text); padding: 10px 16px; cursor: pointer; }
   button:disabled { opacity: 0.4; cursor: default; }
   button.primary { background: linear-gradient(#e0b04f, #b98522); color: #2a1a08; border-color: #f0cf7a; font-weight: bold; }
