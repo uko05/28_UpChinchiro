@@ -1176,9 +1176,17 @@ const howtoOv = document.getElementById('howto-ov');
 document.getElementById('howto-open').addEventListener('click', () => { howtoOv.hidden = false; });
 document.getElementById('howto-close').addEventListener('click', () => { howtoOv.hidden = true; });
 howtoOv.addEventListener('click', (e) => { if (e.target === howtoOv) howtoOv.hidden = true; });
-document.querySelectorAll('#lang-switch button').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('#lang-switch button').forEach((x) => x.classList.toggle('on', x === b));
-}));
+// 言語: うーこの部屋 共通の保存場所(localStorage 'lang')を読み書きして、ほかのサイトと引き継ぐ
+let lang = 'ja';
+try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'ja'; } catch (e) {}
+function setLang(l) {
+  lang = l === 'en' ? 'en' : 'ja';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('#lang-switch button').forEach((x) => x.classList.toggle('on', x.dataset.lang === lang));
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+}
+setLang(lang);
+document.querySelectorAll('#lang-switch button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 ['pointerdown', 'pointerup'].forEach((t) => ['rank-open', 'rank-ov', 'howto-open', 'howto-ov', 'lang-switch', 'foot', 'leave-open', 'leave-ov', 'start-ov', 'end-ov'].forEach((id) =>
   document.getElementById(id)?.addEventListener(t, (e) => e.stopPropagation())));
 
