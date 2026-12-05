@@ -850,6 +850,7 @@ let token = null;          // サーバーが署名した途中経過(振るた�
 let game = null;           // 今のゲームの表示用の状態(サーバーの publicState)
 let lastSeat = -1;         // 今どんぶりの前にいる人
 let busy = false;
+let shownOyaK = -1;      // 親の知らせを出した局
 
 // 自分の札: アイコンと名前(おみくじと同じ)
 function applyMyCard() {
@@ -883,6 +884,8 @@ function applySimFrame(p, fi) {
 async function playEvents(evs) {
   for (const ev of evs) {
     if (ev.t === 'oya') {
+      if (shownOyaK === ev.k) continue;   // 同じ局の親の知らせは1回だけ(2026-12-05)
+      shownOyaK = ev.k;
       game.oya = ev.seat; game.k = ev.k;
       SEATS.forEach((s, i) => setHand(i, null, 0));
       clearDice(); lastSeat = -1;
@@ -1000,6 +1003,7 @@ async function startGame(t) {
 async function beginFromServer(r, t) {
   token = r.token;
   game = { ...r.state };
+  shownOyaK = r.resume ? r.state.k : -1;
   net.fill(0); r.state.net.forEach((v, i) => { net[i] = v; });
   myUP = me.up = r.state.balance;
   shown.up = myUP; shown.net = [...net];
