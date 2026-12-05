@@ -577,7 +577,7 @@ function doonFx(to, level, milestone = null) {
     { duration: 900, easing: 'ease-out' }).onfinish = () => m.remove();
 }
 // ドゥンのたびに画面の真ん中に出す褒め言葉(だんだん大げさに)
-const PRAISE = ['Nice!', 'Good!', 'Great!', 'Excellent!', 'Amazing!', 'Fantastic!', 'Wonderful!', 'Incredible!', 'Awesome!', 'Superb!', 'Brilliant!', 'Unbelievable!', 'Spectacular!', 'Legendary!', 'BAKATARE!'];   // 最後の段は BAKATARE!(2026-12-05)
+const PRAISE = ['Nice!', 'Good!', 'Great!', 'Excellent!', 'Amazing!', 'Fantastic!', 'EEYAN!', 'Wonderful!', 'Incredible!', 'Awesome!', 'Superb!', 'Brilliant!', 'Spectacular!', 'Legendary!', 'BAKATARE!'];   // 2026-12-05: Unbelievable! をやめて、7段目に EEYAN!   // 最後の段は BAKATARE!(2026-12-05)
 // 言葉ごとの色。白 → 銀 → 銅 → 金 → 光る金 → 炎の金 → ローズゴールド → プラチナ → 宝石 → 半分虹 → 虹(だんだん速く・強く光る)
 const RAINBOW = 'linear-gradient(100deg, #ff5a7a, #ffb84a, #fff36a, #7dff9a, #5ac8ff, #c77dff, #ff5a7a)';
 const PRAISE_STYLE = [
