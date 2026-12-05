@@ -195,3 +195,8 @@
   #uko-account-status-slot { font-size: 0.78rem; }
   .rule-table td.d .rate { display: block; margin-top: 2px; font-size: 0.72rem; letter-spacing: 0.02em; color: var(--muted); }
   .rate-note { margin: 6px 0 0; color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
+  /* 自分の札は少し横長に(持ちUPの右に、この回の収支を出すため) */
+  .seat.s0 { width: min(230px, 62vw); }
+  .seat-up .gnet { margin-left: 2px; font-weight: bold; color: var(--muted); }
+  .seat-up .gnet.plus { color: var(--win); }
+  .seat-up .gnet.minus { color: var(--lose); }
