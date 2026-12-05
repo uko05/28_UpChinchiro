@@ -859,6 +859,8 @@ let game = null;           // 今のゲームの表示用の状態(サーバー�
 let lastSeat = -1;         // 今どんぶりの前にいる人
 let busy = false;
 let shownOyaK = -1;      // 親の知らせを出した局
+// 自動の読み込み直し(TopPage00/shared/auto-reload.js)は、ゲーム中・通信中はしない(帯だけ出す)
+window.ukoCanAutoReload = () => !token && !busy;
 
 // 自分の札: アイコンと名前(おみくじと同じ)
 function applyMyCard() {

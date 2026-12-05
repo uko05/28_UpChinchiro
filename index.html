@@ -1,17 +1,42 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2VCZVS0V48"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-2VCZVS0V48');
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>UPチンチロ</title>
+<meta name="robots" content="noindex"><!-- 公開時に外す -->
+<!-- 大きめの修正時だけ version.json と一緒に上げる(開きっぱなしのタブを自動で読み込み直す。遊んでいる最中は読み込み直さない) -->
+<meta name="uko-reload-version" content="1">
+<title>UPチンチロ｜UPを賭けてCPUとサイコロ勝負 - うーこの部屋</title>
 <meta name="description" content="うーこの部屋のUPを賭けて、CPU3人とサイコロ勝負。どんぶりをなぞってサイコロを振るチンチロです。">
 <meta name="theme-color" content="#1d1712">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="うーこの部屋">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:url" content="https://uko05.github.io/28_UpChinchiro/">
-<meta property="og:title" content="UPチンチロ - うーこの部屋">
+<link rel="canonical" href="https://uko05.github.io/28_UpChinchiro/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "UPチンチロ",
+  "url": "https://uko05.github.io/28_UpChinchiro/",
+  "description": "うーこの部屋のUPを賭けて、CPU3人とサイコロ勝負。どんぶりをなぞってサイコロを振るチンチロです。",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "ja",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "isPartOf": { "@type": "WebSite", "name": "うーこの部屋", "url": "https://uko05.github.io/TopPage00/" }
+}
+</script>
+<meta property="og:title" content="UPチンチロ｜UPを賭けてCPUとサイコロ勝負 - うーこの部屋">
 <meta property="og:description" content="うーこの部屋のUPを賭けて、CPU3人とサイコロ勝負。どんぶりをなぞってサイコロを振るチンチロです。">
 <meta property="og:image" content="https://uko05.github.io/TopPage00/Image/ogp/28_chinchiro.jpg?v=3">
 <meta property="og:image:width" content="1200">
@@ -22,6 +47,8 @@
 <link rel="icon" sizes="16x16" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/favicon-16x16.png">
 <link rel="icon" sizes="32x32" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/favicon-32x32.png">
 <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/apple-touch-icon.png">
+<link rel="icon" sizes="192x192" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/android-chrome-192x192.png">
+<link rel="icon" sizes="512x512" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/android-chrome-512x512.png">
 <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
@@ -117,9 +144,9 @@
       <div class="log" id="log"></div>
     </div>
   </div>
-<span id="site-version" class="site-version">v1.08</span>
+<span id="site-version" class="site-version">v1.09</span>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script type="module" src="script.js?v=6"></script>
+<script type="module" src="script.js?v=7"></script>
 <script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
 <script type="module" src="https://uko05.github.io/24_AccountCenter/account-status.js"></script>
 </body>
