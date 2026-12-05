@@ -1321,7 +1321,18 @@ document.querySelectorAll('#lang-switch button').forEach((b) => b.addEventListen
 // ===================== 最初に: ログイン → おみくじのID → 持ちUP・名前・アイコン → 途中のゲーム =====================
 async function boot() {
   banner(() => tx('読み込み中…', 'Loading…'));
-  const user = await new Promise((res) => { const off = onAuthStateChanged(auth, (u) => { off(); res(u); }); });
+  // ログイン状態はずっと見張る。別のタブ(アカウントセンター)でログイン・ログアウトして戻った時は、
+  // ゲーム中でなければ読み込み直して、真ん中の表示を合わせる(2026-12-06。下のログイン表示だけ変わっていた)
+  const user = await new Promise((res) => {
+    let first = true, seenUid = null;
+    onAuthStateChanged(auth, (u) => {
+      const uid = u ? u.uid : null;
+      if (first) { first = false; seenUid = uid; res(u); return; }
+      if (uid === seenUid) return;
+      seenUid = uid;
+      if (!token && !busy) location.reload();
+    });
+  });
   me.uid = user ? user.uid : null;
   if (me.uid) {
     try {
