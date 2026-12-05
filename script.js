@@ -268,7 +268,7 @@ const HAND_GAP = 1.0;         // 手に持った3つの間隔
 
 // ===================== 席・どんぶり・サイコロの表示 =====================
 // 卓(サーバーの TABLES と同じ)
-const RATE_TABLES = [{ rate: 10, line: 100, fee: 5 }, { rate: 100, line: 1000, fee: 50 }];
+const RATE_TABLES = [{ rate: 10, line: 100, fee: 0 }, { rate: 100, line: 1000, fee: 0 }];   // 入場料は 2026-12-06 からなし
 const SEATS = [
   { name: 'あなた', short: '自', color: '#d9a441', pos: [0, 5.75], me: true },
   { name: 'シュバルン', short: 'シ', color: '#7fb6e0', pos: [8.6, 0.2], ja: 'シュバルン', en: 'Schwarn', ja1: 'シ', en1: 'S' },
@@ -1091,7 +1091,7 @@ async function beginFromServer(r, t) {
     curOya = game.oya; refreshSeats(-1, game.oya);
     (r.state.res || []).forEach((h, i) => setHand(i, h ? { label: h.label, kind: h.kind, rank: h.rank, spill: h.spill, cls: '' } : null, 0));
   } else {
-    log(`<b>${game.rate}UP卓</b>に入場（入場料 ${game.fee}UP）`);
+    log(`<b>${game.rate}UP卓</b>に入場`);
     curOya = -1; refreshSeats();
   }
   leaveBtn.hidden = false;
@@ -1139,8 +1139,8 @@ function renderEnd() {
   sumEl.style.color = e.total > 0 ? 'var(--win)' : e.total < 0 ? 'var(--lose)' : 'var(--muted)';
   const sg = e.net0 >= 0 ? '+' : '';
   document.getElementById('end-detail').textContent = tx(
-    `勝ち負け ${sg}${e.net0}UP、入場料 −${e.fee}UP` + (e.penalty ? `、退出のペナルティ −${e.penalty}UP` : '') + `。持ちUP ${e.up.toLocaleString()}UP`,
-    `Win/loss ${sg}${e.net0} UP, entry fee −${e.fee} UP` + (e.penalty ? `, leave penalty −${e.penalty} UP` : '') + `. Your UP: ${e.up.toLocaleString()} UP`);
+    `勝ち負け ${sg}${e.net0}UP` + (e.fee ? `、入場料 −${e.fee}UP` : '') + (e.penalty ? `、退出のペナルティ −${e.penalty}UP` : '') + `。持ちUP ${e.up.toLocaleString()}UP`,
+    `Win/loss ${sg}${e.net0} UP` + (e.fee ? `, entry fee −${e.fee} UP` : '') + (e.penalty ? `, leave penalty −${e.penalty} UP` : '') + `. Your UP: ${e.up.toLocaleString()} UP`);
 }
 
 // 卓を選ぶ画面。UPが足りない時は、UPを集める所へ案内する
@@ -1167,7 +1167,7 @@ function showStart(notice = '') {
     const ok = me.up >= t.line;
     b.className = 'table-btn' + (ok ? ' primary' : '');
     b.disabled = !ok;
-    b.innerHTML = tx(`<b>${t.rate}UP卓</b><span>入場ライン ${t.line.toLocaleString()}UP・入場料 ${t.fee}UP</span>`, `<b>${t.rate} UP table</b><span>Min. ${t.line.toLocaleString()} UP · Fee ${t.fee} UP</span>`)
+    b.innerHTML = tx(`<b>${t.rate}UP卓</b><span>入場ライン ${t.line.toLocaleString()}UP・入場料なし</span>`, `<b>${t.rate} UP table</b><span>Min. ${t.line.toLocaleString()} UP · No entry fee</span>`)
       + (ok ? '' : `<span class="short">${tx(`あと ${(t.line - me.up).toLocaleString()}UP`, `${(t.line - me.up).toLocaleString()} UP short`)}</span>`);
     b.addEventListener('click', () => startGame(t));
     list.appendChild(b);
@@ -1220,10 +1220,10 @@ async function renderRank() {
   const mk = monthKeyNow();
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   document.getElementById('rank-desc').textContent = rankTab === 'month'
-    ? tx(`${Number(mk.slice(5))}月の勝ち負けの合計です（10UP卓と100UP卓の合計。入場料は入りません。途中退出のペナルティは入ります）。`,
-      `Total win/loss for ${MON[Number(mk.slice(5)) - 1]} (10 UP and 100 UP tables combined; entry fees not included, leave penalties included).`)
-    : tx('これまでの勝ち負けの合計です（10UP卓と100UP卓の合計。入場料は入りません。途中退出のペナルティは入ります）。',
-      'All-time total win/loss (10 UP and 100 UP tables combined; entry fees not included, leave penalties included).');
+    ? tx(`${Number(mk.slice(5))}月の勝ち負けの合計です（10UP卓と100UP卓の合計。途中退出のペナルティは入ります）。`,
+      `Total win/loss for ${MON[Number(mk.slice(5)) - 1]} (10 UP and 100 UP tables combined; leave penalties included).`)
+    : tx('これまでの勝ち負けの合計です（10UP卓と100UP卓の合計。途中退出のペナルティは入ります）。',
+      'All-time total win/loss (10 UP and 100 UP tables combined; leave penalties included).');
   const listEl = document.getElementById('rank-list'), meEl = document.getElementById('rank-me');
   if (!rankData) {
     listEl.innerHTML = `<li class="loading">${tx('読み込み中…', 'Loading…')}</li>`;
