@@ -49,7 +49,7 @@
 <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/apple-touch-icon.png">
 <link rel="icon" sizes="192x192" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/android-chrome-192x192.png">
 <link rel="icon" sizes="512x512" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/android-chrome-512x512.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div class="table" id="stage">
@@ -78,6 +78,7 @@
     <div class="overlay rules" id="howto-ov" hidden>
       <div class="panel">
         <h2 data-en="Rules">ルール</h2>
+        <div class="rule-cols"><div class="rule-col">
         <h3 class="rule-sub" data-en="Hands">役一覧</h3>
         <table class="rule-table">
           <tr data-en="&lt;th&gt;Hand (strongest first)&lt;/th&gt;&lt;th&gt;Dice&lt;/th&gt;&lt;th style=&quot;text-align:right&quot;&gt;Win pays&lt;/th&gt;"><th>役（強い順）</th><th>出目</th><th style="text-align:right">勝った時</th></tr>
@@ -89,6 +90,8 @@
           <tr class="bad" data-en="&lt;td class=&quot;n&quot;&gt;Hifumi&lt;/td&gt;&lt;td class=&quot;d&quot;&gt;1-2-3&lt;span class=&quot;rate&quot;&gt;Chance: 4.86%&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;x&quot;&gt;Lose 2x&lt;/td&gt;"><td class="n">ヒフミ</td><td class="d">1・2・3<span class="rate">排出率：4.86%</span></td><td class="x">負けると2倍</td></tr>
         </table>
         <p class="rate-note" data-en="&quot;Chance&quot; is the probability of getting that hand in one turn (up to 3 throws until a hand appears). Spills are not counted.">排出率は、1回の番（役が出るまで最大3回振る）でその役が出る確率です。こぼれ（ションベン）は入れずに計算しています。</p>
+        <p class="rule-caution" data-en="UP is a point used only within Uko&#x27;s Room. It can&#x27;t be exchanged for money or prizes.">UPは「うーこの部屋」の中だけで使うポイントです。お金や景品に換えることはできません。</p>
+        </div><div class="rule-col">
         <h3 class="rule-sub" data-en="How to play">遊び方</h3>
         <ul class="rule-notes">
           <li data-en="You play with 3 CPU players (4 in total). The dealer changes every round, and one game ends when the dealer has gone around once (4 rounds).">あなたとCPU3人の4人で遊びます。親は1局ごとに順番に回り、親が一周（4局）したら1回の終わりです。</li>
@@ -104,7 +107,7 @@
           <li data-en="If you &quot;Leave&quot; mid-game, the rest is thrown automatically and settled, and you pay a penalty of 3x the table rate. The same applies if you close the page and don&#x27;t come back within 1 hour (come back within 1 hour to continue).">途中で「退出」すると、残りは自動で振って精算し、ペナルティとして卓のレートの3倍のUPを払います。ページを閉じて1時間戻らなかった時も同じです（1時間以内に戻れば続きから遊べます）。</li>
           <li data-en="You need to log in at the Account Center to play.">遊ぶには、アカウントセンターでのログインが必要です。</li>
         </ul>
-        <p class="rule-caution" data-en="UP is a point used only within Uko&#x27;s Room. It can&#x27;t be exchanged for money or prizes.">UPは「うーこの部屋」の中だけで使うポイントです。お金や景品に換えることはできません。</p>
+        </div></div>
         <div class="controls"><button type="button" class="primary" id="howto-close" data-en="Close">閉じる</button></div>
       </div>
     </div>
@@ -144,7 +147,7 @@
       <div class="log" id="log"></div>
     </div>
   </div>
-<span id="site-version" class="site-version">v1.12</span>
+<span id="site-version" class="site-version">v1.14</span>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module" src="script.js?v=10"></script>
 <script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>

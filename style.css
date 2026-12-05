@@ -205,3 +205,15 @@
   @media (max-width: 420px) { html[lang="en"] .seat-name { font-size: 0.72rem; } }
   html[lang="en"] .seat .oya { display: none; } html[lang="en"] .seat.is-oya .oya { display: inline-block; }
   html[lang="en"] .seat .oya { font-size: 0.56rem; padding: 1px 4px; }
+  /* PCの横長: ルールは役一覧と遊び方を左右に並べて、縦に長くなりすぎないようにする(2026-12-06) */
+  @media (min-width: 900px) and (orientation: landscape) {
+    #howto-ov { position: fixed; }   /* 盤面の外まで使って、縦の高さを確保する */
+    #howto-ov .panel { width: min(920px, 94%); }
+    .rule-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-items: start; }
+    #howto-ov .panel { padding: 16px 22px 14px; }
+    #howto-ov .rule-notes { line-height: 1.55; }
+    #howto-ov .rule-caution { margin-top: 14px; }
+    #howto-ov .rule-table th, #howto-ov .rule-table td { padding: 5px 6px; }
+    #howto-ov .rule-sub { margin-top: 6px; }
+    #howto-ov h2 { margin-bottom: 2px; }
+  }
