@@ -915,7 +915,7 @@ const DEFAULT_AVATAR_URL = 'https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@mai
 const avatarUrl = (game, icon) => (!game || !icon ? DEFAULT_AVATAR_URL : (game === 'starrail' ? STARRAIL_ICON_BASE : GENSHIN_ICON_BASE) + icon);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const me = { uid: null, oid: null, name: '', up: 0, chinchiro: null, role: 'general' };
+const me = { uid: null, oid: null, name: '', up: 0, chinchiro: null, role: 'general', perks: {} };
 let token = null;          // サーバーが署名した途中経過(振るたびに送り返す)
 let game = null;           // 今のゲームの表示用の状態(サーバーの publicState)
 let lastSeat = -1;         // 今どんぶりの前にいる人
@@ -1017,23 +1017,32 @@ async function myTurns() {
     if (lastSeat !== seat) { clearDice(); refreshSeats(seat, game.oya); await moveBowlTo(seat); await zoomCamera(true); lastSeat = seat; }
     refreshSeats(seat, game.oya);
     setHand(seat, null, game.tries + 1);
-    const k = game.k, tri = game.tries + 1, isOya = game.oya === 0;
-    banner(() => tx(`第${k + 1}局　<b>あなた${isOya ? '（親）' : ''}</b> の番　${tri}投目　どんぶりの上をなぞって振ってください`,
-      `Round ${k + 1}　<b>Your${isOya ? ' (Dealer)' : ''}</b> turn　Throw ${tri}　Swipe over the bowl to throw`));
+    const k = game.k, tri = game.tries + 1, isOya = game.oya === 0, auto = !!game.auto;
+    banner(() => (auto
+      ? tx(`第${k + 1}局　<b>あなた${isOya ? '（親）' : ''}</b> の番　${tri}投目　オートで振ります`, `Round ${k + 1}　<b>Your${isOya ? ' (Dealer)' : ''}</b> turn　Throw ${tri}　Auto`)
+      : tx(`第${k + 1}局　<b>あなた${isOya ? '（親）' : ''}</b> の番　${tri}投目　どんぶりの上をなぞって振ってください`,
+        `Round ${k + 1}　<b>Your${isOya ? ' (Dealer)' : ''}</b> turn　Throw ${tri}　Swipe over the bowl to throw`)));
     newDice();
     hand = { x: bowlTarget.x, z: bowlTarget.z + 2.15, side: { x: 1, z: 0 } };
     layoutHand();
-    stage.classList.add('my-turn');
     leaveBtn.hidden = false;
-    const inp = await new Promise((res) => { waitPlayer = res; });
-    stage.classList.remove('my-turn');
+    let inp;
+    if (auto) {   // オートモード: 少し間をおいて、サーバーに振ってもらう(途中の退出は、次の番の前に受け付ける)
+      await wait(450);
+      inp = leaveReq ? { leave: true } : { auto: true };
+      leaveReq = false;
+    } else {
+      stage.classList.add('my-turn');
+      inp = await new Promise((res) => { waitPlayer = res; });
+      stage.classList.remove('my-turn');
+    }
     if (inp.leave) return leaveGame();
     let r;
     try {
       busy = true;
       shaking = true;
       banner(() => tx('サイコロが転がっています…', 'Rolling…'));
-      r = await call('chinchiroThrow', {
+      r = await call('chinchiroThrow', inp.auto ? { token, auto: true } : {
         token, hx: hand0.x - bowlTarget.x, hz: hand0.z - bowlTarget.z, sx: hand0.side.x, sz: hand0.side.z, dx: inp.dx, dz: inp.dz, power: inp.power,
       });
     } catch (e) {
@@ -1051,6 +1060,8 @@ async function myTurns() {
   }
 }
 let hand0 = null;   // 振った瞬間の手の位置(送る用)
+let leaveReq = false;   // オート中に「退出」を押した(次の番の前に退出する)
+let autoOn = false;     // 卓を選ぶ画面の「オートで遊ぶ」
 
 function handleError(e) {
   console.error('[chinchiro]', e);
@@ -1063,22 +1074,28 @@ function showNotice(f) { banner(() => esc(f())); }
 
 async function startGame(t) {
   if (busy) return;
+  const useAuto = autoOn && (Number(me.perks.autoGames) || 0) > 0;
   lastTable = t;
   busy = true;
   document.getElementById('start-ov').hidden = true;
   banner(() => tx('卓を用意しています…', 'Preparing the table…'));
   let r;
   try {
-    r = await call('chinchiroStart', { rate: t.rate, seatDirs: SEATS.map((s) => ({ x: s.pos[0], z: s.pos[1] })) });
+    r = await call('chinchiroStart', { rate: t.rate, auto: useAuto, seatDirs: SEATS.map((s) => ({ x: s.pos[0], z: s.pos[1] })) });
   } catch (e) {
     busy = false;
     document.getElementById('start-ov').hidden = false;
     const msg = e?.message || '';
     if (/not enough UP/.test(msg)) return showStart(() => tx('UPが足りません', 'Not enough UP'));
     if (/not open yet/.test(msg)) return showStart(() => tx('ただいま準備中です（管理者のみ遊べます）', 'Coming soon (admins only for now)'));
+    if (/no auto games/.test(msg)) { me.perks.autoGames = 0; autoOn = false; return showStart(() => tx('オートモードの残りがありません', 'No auto games left')); }
     return handleError(e);
   }
   busy = false;
+  // UP交換所の品の残り(サーバーと同じ決まりで、画面の表示だけ先に減らす)
+  if (useAuto) me.perks.autoGames = Math.max(0, (Number(me.perks.autoGames) || 0) - 1);
+  const bk = t.rate === 10 ? 'boost10' : t.rate === 100 ? 'boost100' : null;
+  if (bk && (Number(me.chinchiro?.games) || 0) >= 3 && (Number(me.perks[bk]) || 0) > 0) me.perks[bk] -= 1;
   await beginFromServer(r, t);
 }
 async function beginFromServer(r, t) {
@@ -1176,11 +1193,23 @@ function showStart(notice = '') {
     b.innerHTML = `<b class="sq-rate">${t.rate}<small>${tx('UP卓', ' UP')}</small></b>`
       + `<span class="sq-line">${tx(`入場ライン<br>${t.line.toLocaleString()}UP`, `Min.<br>${t.line.toLocaleString()} UP`)}</span>`
       + (ok ? '' : `<span class="short">${tx(`あと ${(t.line - me.up).toLocaleString()}UP`, `${(t.line - me.up).toLocaleString()} UP short`)}</span>`);
+    // UP交換所で買った排出率アップの残り(はじめてのボーナスは出さない)
+    const bl = Number(me.perks[t.rate === 10 ? 'boost10' : 'boost100']) || 0;
+    if (bl > 0) b.insertAdjacentHTML('beforeend', `<span class="boost-tag">${tx(`排出率アップ あと${bl}試合`, `Better odds: ${bl} left`)}</span>`);
     b.addEventListener('click', () => startGame(t));
     list.appendChild(b);
   });
+  // オートモード(UP交換所で買った残りがある時だけ)
+  const autoLeft = Number(me.perks.autoGames) || 0;
+  if (autoLeft > 0) {
+    const row = document.createElement('label');
+    row.className = 'auto-row';
+    row.innerHTML = `<input type="checkbox"${autoOn ? ' checked' : ''}> ${tx(`オートで遊ぶ（残り${autoLeft}試合）`, `Play on auto (${autoLeft} left)`)}`;
+    row.querySelector('input').addEventListener('change', (e) => { autoOn = e.target.checked; });
+    list.appendChild(row);
+  } else autoOn = false;
   // 3つ目: カスタムレート(リストでレートを選んで入る)
-  if (me.chinchiro?.customRate === true) {
+  if (me.perks.customRate === true) {
     const box = document.createElement('div');
     box.className = 'table-btn custom-box sq';
     const opts = CUSTOM_RATES.map((r) => `<option value="${r}"${r === customPick ? ' selected' : ''}>${tx(`${r}UP卓`, `${r} UP`)}</option>`).join('');
@@ -1230,6 +1259,7 @@ leaveBtn.addEventListener('click', () => {
 });
 document.getElementById('leave-no').addEventListener('click', () => { leaveOv.hidden = true; });
 document.getElementById('leave-yes').addEventListener('click', () => {
+  if (game?.auto && !waitPlayer) { leaveReq = true; leaveOv.hidden = true; banner(() => tx('次のあなたの番の前に退出します…', 'Leaving before your next turn…')); return; }
   leaveOv.hidden = true;
   if (waitPlayer) { const r = waitPlayer; waitPlayer = null; r({ leave: true }); }
 });
@@ -1347,6 +1377,7 @@ async function boot() {
     const d = u?.exists() ? u.data() : {};
     me.up = Number(d.ukoPoints) || 0; me.name = d.name || ''; me.chinchiro = d.chinchiro || null;
     me.game = av?.exists() ? av.data().game : null; me.icon = av?.exists() ? av.data().icon : null;
+    me.perks = { ...(d.sitePerks?.chinchiro || {}) };   // UP交換所の品: customRate / autoGames / boost10 / boost100
     me.role = role?.exists() ? role.data().role || 'general' : 'general';
     myUP = me.up;
     applyMyCard();

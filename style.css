@@ -291,3 +291,8 @@
     .custom-box .custom-line { grid-area: line; align-items: flex-start; text-align: left; font-size: 0.8rem; }
     .custom-box .custom-go { grid-area: go; width: auto; padding: 8px 22px; font-size: 1rem; }
   }
+  /* UP交換所の品(2026-12-06): 排出率アップの残り・オートで遊ぶ */
+  .boost-tag { display: inline-block; margin-top: 2px; padding: 2px 8px; border-radius: 999px; background: #2a1a08; color: #ffd35a !important; font-size: 0.72rem !important; font-weight: bold; }
+  .auto-row { justify-content: center; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.05); color: var(--text); font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+  .auto-row input { width: 18px; height: 18px; accent-color: #d9a441; }
+  @media (max-width: 520px) { .table-btn.sq .boost-tag { width: auto; margin-left: auto; } }

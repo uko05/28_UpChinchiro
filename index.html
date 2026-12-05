@@ -11,9 +11,8 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex"><!-- 公開時に外す -->
 <!-- 大きめの修正時だけ version.json と一緒に上げる(開きっぱなしのタブを自動で読み込み直す。遊んでいる最中は読み込み直さない) -->
-<meta name="uko-reload-version" content="1">
+<meta name="uko-reload-version" content="2">
 <title>UPチンチロ｜UPを賭けてCPUとサイコロ勝負 - うーこの部屋</title>
 <meta name="description" content="うーこの部屋のUPを賭けて、CPU3人とサイコロ勝負。どんぶりをなぞってサイコロを振るチンチロです。">
 <meta name="theme-color" content="#1d1712">
@@ -49,7 +48,7 @@
 <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/apple-touch-icon.png">
 <link rel="icon" sizes="192x192" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/android-chrome-192x192.png">
 <link rel="icon" sizes="512x512" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/android-chrome-512x512.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <div class="table" id="stage">
@@ -105,6 +104,7 @@
           <li data-en="UP paid = table rate × the winning hand&#x27;s multiplier. If the loser has Hifumi, it doubles again (up to 10x).">払うUP ＝ 卓のレート × 勝った役の倍率。負けた側がヒフミなら、さらに2倍です（いちばん大きくて10倍）。</li>
           <li data-en="If your UP drops to 0 during a game, you&#x27;re out after that round.">途中で持ちUPが0になったら、その局で退場です。</li>
           <li data-en="If you &quot;Leave&quot; mid-game, the rest is thrown automatically and settled, and you pay a penalty of 3x the table rate. The same applies if you close the page and don&#x27;t come back within 1 hour (come back within 1 hour to continue).">途中で「退出」すると、残りは自動で振って精算し、ペナルティとして卓のレートの3倍のUPを払います。ページを閉じて1時間戻らなかった時も同じです（1時間以内に戻れば続きから遊べます）。</li>
+          <li data-en="At the UP Exchange you can get custom rates (200–500 UP tables), auto mode, and better odds (10 UP / 100 UP tables only; not for custom rates).">UP交換所で、カスタムレート（200〜500UP卓）・オートモード・排出率アップ（10UP卓・100UP卓用。カスタムレートには適用されません）と交換できます。</li>
           <li data-en="You need to log in at the Account Center to play.">遊ぶには、アカウントセンターでのログインが必要です。</li>
         </ul>
         </div></div>
@@ -147,9 +147,9 @@
       <div class="log" id="log"></div>
     </div>
   </div>
-<span id="site-version" class="site-version">v1.26</span>
+<span id="site-version" class="site-version">v2.00</span>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script type="module" src="script.js?v=18"></script>
+<script type="module" src="script.js?v=19"></script>
 <script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
 <script type="module" src="https://uko05.github.io/24_AccountCenter/account-status.js"></script>
 </body>
