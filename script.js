@@ -363,6 +363,8 @@ function newDice() {
   });
 }
 let hand = null;   // { x, z, side: {x,z} } 手に持っている間
+// 手の中でサイコロを振る(シャカシャカ)。サーバーの返事を待つ間と、CPUが投げる前(2026-12-06)
+let shaking = false, nextShakeSnd = 0;
 function layoutHand() {
   if (!hand) return;
   meshes.forEach((m, i) => { m.position.set(hand.x + hand.side.x * (i - 1) * HAND_GAP, HAND_Y, hand.z + hand.side.z * (i - 1) * HAND_GAP); });
@@ -403,6 +405,16 @@ function loop(now) {
     const snd = play.sim.s;
     while (play.soundIdx < snd.length && snd[play.soundIdx][0] <= fi) { const s = snd[play.soundIdx++]; clack(s[1], s[2] === 0 ? 0.9 : s[2] === 1 ? 1.45 : 0.6); }
     if (fi >= play.sim.n - 1) { applySimFrame(play, play.sim.n - 1); const p = play; play = null; p.res(p); }
+  } else if (hand && shaking) {
+    // 手ごと小刻みに揺らし、サイコロどうしもぶつかるように少し寄せて、ばらばらに回す
+    const k = now / 1000, sx = Math.sin(k * 31) * 0.22, sz = Math.cos(k * 23) * 0.12, sy = Math.abs(Math.sin(k * 27)) * 0.18;
+    meshes.forEach((m, i) => {
+      const o = (i - 1) * HAND_GAP * 0.55;
+      m.position.set(hand.x + hand.side.x * o + sx + Math.sin(k * 41 + i * 2.1) * 0.08, HAND_Y + sy + Math.sin(k * 37 + i) * 0.07,
+        hand.z + hand.side.z * o + sz + Math.cos(k * 43 + i * 1.3) * 0.08);
+      m.rotation.x += dt * (9 + i * 2.3); m.rotation.y += dt * (7 + i * 1.7); m.rotation.z += dt * (5 + i * 3.1);
+    });
+    if (now >= nextShakeSnd) { clack(0.22 + Math.random() * 0.18, 1.5); nextShakeSnd = now + 75 + Math.random() * 70; }
   } else if (hand) {
     meshes.forEach((m, i) => { m.position.y = HAND_Y + Math.sin(now / 300 + i * 1.7) * 0.05; m.rotation.y += dt * (0.6 + i * 0.2); });
   }
@@ -920,7 +932,7 @@ function applyMyCard() {
 function playSim(sim) {
   clearDice();
   meshes = [0, 1, 2].map(() => { const m = new THREE.Mesh(diceGeo, baseMats); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; });
-  hand = null;
+  hand = null; shaking = false;
   const ox = bowlTarget.x, oz = bowlTarget.z;
   return new Promise((res) => { play = { sim, ox, oz, t: 0, soundIdx: 0, res }; applySimFrame(play, 0); });
 }
@@ -966,7 +978,9 @@ async function playEvents(evs) {
         newDice();
         hand = { x: bowlTarget.x + ux * (RB + 0.35), z: bowlTarget.z + uz * (RB + 0.35), side: { x: -uz, z: ux } };
         layoutHand();
-        await wait(550);
+        shaking = true;
+        await wait(650);
+        shaking = false;
       }
       await playSim(ev.sim);
       const h = { label: ev.hand.label, kind: ev.hand.kind, rank: ev.hand.rank, spill: ev.hand.spill, cls: ev.hand.kind === 'pin' || ev.hand.kind === 'zoro' || ev.hand.kind === '456' ? 'strong' : (ev.hand.kind === '123' || ev.hand.kind === 'menashi') ? 'bad' : '' };
@@ -1012,15 +1026,16 @@ async function myTurns() {
     let r;
     try {
       busy = true;
+      shaking = true;
       banner(() => tx('サイコロが転がっています…', 'Rolling…'));
       r = await call('chinchiroThrow', {
         token, hx: hand0.x - bowlTarget.x, hz: hand0.z - bowlTarget.z, sx: hand0.side.x, sz: hand0.side.z, dx: inp.dx, dz: inp.dz, power: inp.power,
       });
     } catch (e) {
-      busy = false;
+      busy = false; shaking = false;
       return handleError(e);
     }
-    busy = false;
+    busy = false; shaking = false;
     token = r.token || null;
     const before = { ...game };
     game = { ...game, ...r.state };
