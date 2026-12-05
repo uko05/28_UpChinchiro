@@ -17,7 +17,7 @@
     body { display: flex; align-items: center; justify-content: center; background: radial-gradient(120% 80% at 50% 0%, #3a2b1f, var(--bg)); }
     .table { position: relative; width: min(980px, calc(100vw - 32px), calc((100vh - 32px) * 1.6)); height: auto; aspect-ratio: 16 / 10; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
     .table.my-turn { box-shadow: 0 0 0 3px rgba(217,164,65,0.8), 0 10px 30px rgba(0,0,0,0.5); }
-    .foot { border-radius: 0 0 18px 18px; }
+    /* フッターには丸みを付けない(盤面の丸みで切り取る)。両方に付けると、角の境目に下の木目がにじんで光って見えた(2026-12-06) */
   }
   canvas { width: 100%; height: 100%; display: block; }
   .aim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
