@@ -275,3 +275,19 @@
     .tables { gap: 8px; }
   }
   #start-ov:not([hidden]) ~ .banner { visibility: hidden; }   /* 卓を選ぶ画面が開いている間は、下の帯(同じ内容)を隠す */
+  /* スマホ: 卓のボタンは1つずつ縦に並べる(横長の大きめのボタン。2026-12-06) */
+  @media (max-width: 520px) {
+    .tables { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .table-btn.sq { aspect-ratio: auto; flex-direction: row; justify-content: space-between; align-items: center; min-height: 84px; padding: 12px 18px; border-radius: 18px; text-align: left; }
+    .sq .sq-rate { font-size: 2.4rem; }
+    .sq .sq-rate small { font-size: 0.95rem; }
+    .sq .sq-line { font-size: 0.85rem; text-align: right; }
+    .table-btn.sq .short { font-size: 0.8rem; }
+    .table-btn.sq:not(.custom-box) { flex-wrap: wrap; }
+    .table-btn.sq:not(.custom-box) .short { width: 100%; text-align: right; margin-top: -4px; }
+    .table-btn.custom-box.sq { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title sel" "line go"; gap: 8px 12px; padding: 12px 16px; }
+    .custom-box .custom-title { grid-area: title; font-size: 1.05rem; text-align: left; }
+    .custom-box .custom-sel { grid-area: sel; width: auto; font-size: 1.05rem; padding: 6px 10px; }
+    .custom-box .custom-line { grid-area: line; align-items: flex-start; text-align: left; font-size: 0.8rem; }
+    .custom-box .custom-go { grid-area: go; width: auto; padding: 8px 22px; font-size: 1rem; }
+  }
