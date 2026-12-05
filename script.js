@@ -1206,7 +1206,7 @@ function showStart(notice = '') {
   }
   if (noticeText) list.insertAdjacentHTML('afterbegin', `<p class="need">${esc(noticeText)}</p>`);
   clearDice(); SEATS.forEach((s, i) => setHand(i, null, 0)); net.fill(0); refreshSeats();
-  banner(() => (me.role === 'admin' ? tx('卓を選んでください', 'Choose a table') : tx('ただいま準備中です', 'Coming soon')));
+  banner(() => tx('卓を選んでください', 'Choose a table'));   // 遊べるかどうかはサーバーが決める(試し期間は管理者とテスト用アカウントだけ)
 }
 // 終わった後: 同じレートでもう一度(UPが足りなければトップへ)・トップに戻る
 let lastTable = null;
