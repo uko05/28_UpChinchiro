@@ -256,3 +256,22 @@
     .custom-box .custom-line { font-size: 0.72rem; }
     .custom-box .custom-go { padding: 5px 0; width: 76%; }
   }
+  /* PCは四角を1.5倍に(2026-12-06)。スマホは横幅いっぱいに近づける */
+  @media (min-width: 521px) {
+    .start-panel { width: min(900px, 96%); }
+    .tables { grid-template-columns: repeat(3, minmax(0, 260px)); justify-content: center; gap: 16px; }
+    .table-btn.sq { border-radius: 24px; gap: 12px; }
+    .sq .sq-rate { font-size: 3.9rem; }
+    .sq .sq-rate small { font-size: 1.3rem; }
+    .sq .sq-line { font-size: 1.05rem; }
+    .table-btn.sq .short { font-size: 1rem; }
+    .custom-title { font-size: 1.35rem; }
+    .custom-box .custom-sel { font-size: 1.35rem; padding: 8px 10px; width: 82%; }
+    .custom-box .custom-line { font-size: 1rem; }
+    .custom-box .custom-go { font-size: 1.15rem; padding: 10px 0; width: 66%; }
+  }
+  @media (max-width: 520px) {
+    #start-ov .start-panel { width: 97%; padding: 16px 8px; }
+    .tables { gap: 8px; }
+  }
+  #start-ov:not([hidden]) ~ .banner { visibility: hidden; }   /* 卓を選ぶ画面が開いている間は、下の帯(同じ内容)を隠す */
