@@ -296,3 +296,9 @@
   .auto-row { justify-content: center; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.05); color: var(--text); font-size: 0.95rem; font-weight: bold; cursor: pointer; }
   .auto-row input { width: 18px; height: 18px; accent-color: #d9a441; }
   @media (max-width: 520px) { .table-btn.sq .boost-tag { width: auto; margin-left: auto; } }
+  /* PC: 卓のボタンは並んだ数だけで真ん中にそろえる(カスタムレートが無い時は2つで中央。2026-12-06) */
+  @media (min-width: 521px) {
+    .tables { display: flex; flex-wrap: wrap; justify-content: center; }
+    .tables > .sq { flex: 0 0 260px; width: 260px; }
+    .tables > :not(.sq) { flex: 0 0 100%; }
+  }
