@@ -1172,7 +1172,9 @@ function showStart(notice = '') {
     const ok = me.up >= t.line;
     b.className = 'table-btn' + (ok ? ' primary' : '');
     b.disabled = !ok;
-    b.innerHTML = tx(`<b>${t.rate}UP卓</b><span>入場ライン ${t.line.toLocaleString()}UP</span>`, `<b>${t.rate} UP table</b><span>Min. ${t.line.toLocaleString()} UP</span>`)
+    b.classList.add('sq');
+    b.innerHTML = `<b class="sq-rate">${t.rate}<small>${tx('UP卓', ' UP')}</small></b>`
+      + `<span class="sq-line">${tx(`入場ライン<br>${t.line.toLocaleString()}UP`, `Min.<br>${t.line.toLocaleString()} UP`)}</span>`
       + (ok ? '' : `<span class="short">${tx(`あと ${(t.line - me.up).toLocaleString()}UP`, `${(t.line - me.up).toLocaleString()} UP short`)}</span>`);
     b.addEventListener('click', () => startGame(t));
     list.appendChild(b);
@@ -1180,10 +1182,10 @@ function showStart(notice = '') {
   // 3つ目: カスタムレート(リストでレートを選んで入る)
   if (me.chinchiro?.customRate === true) {
     const box = document.createElement('div');
-    box.className = 'table-btn custom-box';
-    const opts = CUSTOM_RATES.map((r) => `<option value="${r}"${r === customPick ? ' selected' : ''}>${tx(`${r}UP卓`, `${r} UP table`)}</option>`).join('');
-    box.innerHTML = `<div class="custom-head"><b>${tx('カスタムレート', 'Custom rate')}</b><select class="custom-sel">${opts}</select></div>
-      <div class="custom-foot"><span class="custom-line"></span><button type="button" class="custom-go"></button></div>`;
+    box.className = 'table-btn custom-box sq';
+    const opts = CUSTOM_RATES.map((r) => `<option value="${r}"${r === customPick ? ' selected' : ''}>${tx(`${r}UP卓`, `${r} UP`)}</option>`).join('');
+    box.innerHTML = `<b class="custom-title">${tx('カスタムレート', 'Custom rate')}</b><select class="custom-sel">${opts}</select>
+      <span class="custom-line"></span><button type="button" class="custom-go"></button>`;
     const sel = box.querySelector('.custom-sel'), go = box.querySelector('.custom-go'), lineEl = box.querySelector('.custom-line');
     const sync = () => {
       const t = customTable(Number(sel.value)), ok = me.up >= t.line;
