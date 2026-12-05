@@ -269,6 +269,11 @@ const HAND_GAP = 1.0;         // 手に持った3つの間隔
 // ===================== 席・どんぶり・サイコロの表示 =====================
 // 卓(サーバーの TABLES と同じ)
 const RATE_TABLES = [{ rate: 10, line: 100, fee: 0 }, { rate: 100, line: 1000, fee: 0 }];   // 入場料は 2026-12-06 からなし
+// カスタムレート(UP交換所で解放した人だけ。サーバーの CUSTOM_RATES と同じ)
+const CUSTOM_RATES = [200, 300, 400, 500];
+const customTable = (rate) => ({ rate, line: rate * 10, fee: 0, custom: true });
+let customPick = 200;
+try { const v = Number(localStorage.getItem('chinchiroCustomRate')); if (CUSTOM_RATES.includes(v)) customPick = v; } catch (e) {}
 const SEATS = [
   { name: 'あなた', short: '自', color: '#d9a441', pos: [0, 5.75], me: true },
   { name: 'シュバルン', short: 'シ', color: '#7fb6e0', pos: [8.6, 0.2], ja: 'シュバルン', en: 'Schwarn', ja1: 'シ', en1: 'S' },
@@ -1084,7 +1089,7 @@ async function beginFromServer(r, t) {
   myUP = me.up = r.state.balance;
   shown.up = myUP; shown.net = [...net];
   document.getElementById('start-ov').hidden = true;
-  lastTable = RATE_TABLES.find((x) => x.rate === r.state.rate) || lastTable;
+  lastTable = RATE_TABLES.find((x) => x.rate === r.state.rate) || (CUSTOM_RATES.includes(r.state.rate) ? customTable(r.state.rate) : lastTable);
   if (r.resume) {
     log('途中のゲームの続きから始めます');
     banner(() => tx('途中のゲームの続きから始めます', 'Continuing your unfinished game'));
@@ -1172,6 +1177,26 @@ function showStart(notice = '') {
     b.addEventListener('click', () => startGame(t));
     list.appendChild(b);
   });
+  // 3つ目: カスタムレート(リストでレートを選んで入る)
+  if (me.chinchiro?.customRate === true) {
+    const box = document.createElement('div');
+    box.className = 'table-btn custom-box';
+    const opts = CUSTOM_RATES.map((r) => `<option value="${r}"${r === customPick ? ' selected' : ''}>${tx(`${r}UP卓`, `${r} UP table`)}</option>`).join('');
+    box.innerHTML = `<div class="custom-head"><b>${tx('カスタムレート', 'Custom rate')}</b><select class="custom-sel">${opts}</select></div>
+      <div class="custom-foot"><span class="custom-line"></span><button type="button" class="custom-go"></button></div>`;
+    const sel = box.querySelector('.custom-sel'), go = box.querySelector('.custom-go'), lineEl = box.querySelector('.custom-line');
+    const sync = () => {
+      const t = customTable(Number(sel.value)), ok = me.up >= t.line;
+      lineEl.innerHTML = tx(`入場ライン ${t.line.toLocaleString()}UP`, `Min. ${t.line.toLocaleString()} UP`)
+        + (ok ? '' : `<span class="short">${tx(`あと ${(t.line - me.up).toLocaleString()}UP`, `${(t.line - me.up).toLocaleString()} UP short`)}</span>`);
+      go.disabled = !ok; go.className = 'custom-go' + (ok ? ' primary' : '');
+      go.textContent = tx('入る', 'Join');
+    };
+    sel.addEventListener('change', () => { customPick = Number(sel.value); try { localStorage.setItem('chinchiroCustomRate', String(customPick)); } catch (e) {} sync(); });
+    go.addEventListener('click', () => startGame(customTable(Number(sel.value))));
+    sync();
+    list.appendChild(box);
+  }
   if (me.up < RATE_TABLES[0].line) {
     list.insertAdjacentHTML('beforeend', `<p class="need">${tx('UPが足りません。UPを集めてからまた来てください。', 'Not enough UP. Collect some UP and come back.')}</p>
       <div class="need-links"><a class="link-btn" href="https://uko05.github.io/08_UPoint/" target="_blank" rel="noopener">${tx('ミッションでUPを集める', 'Earn UP with missions')}</a>
