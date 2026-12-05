@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>UPチンチロ</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div class="table" id="stage">
@@ -37,13 +37,14 @@
         <h3 class="rule-sub">役一覧</h3>
         <table class="rule-table">
           <tr><th>役（強い順）</th><th>出目</th><th style="text-align:right">勝った時</th></tr>
-          <tr class="strong"><td class="n">ピンゾロ</td><td class="d">1・1・1</td><td class="x">5倍</td></tr>
-          <tr class="strong"><td class="n">ゾロ目</td><td class="d">6・6・6〜2・2・2</td><td class="x">3倍</td></tr>
-          <tr class="strong"><td class="n">シゴロ</td><td class="d">4・5・6</td><td class="x">2倍</td></tr>
+          <tr class="strong"><td class="n">ピンゾロ</td><td class="d">1・1・1<span class="rate">排出率：0.81%</span></td><td class="x">5倍</td></tr>
+          <tr class="strong"><td class="n">ゾロ目</td><td class="d">6・6・6〜2・2・2<span class="rate">排出率：4.05%</span></td><td class="x">3倍</td></tr>
+          <tr class="strong"><td class="n">シゴロ</td><td class="d">4・5・6<span class="rate">排出率：4.86%</span></td><td class="x">2倍</td></tr>
           <tr><td class="n">目（6〜1）</td><td class="d">5・5・6 なら「6の目」</td><td class="x">1倍</td></tr>
           <tr class="bad"><td class="n">目なし</td><td class="d">役が出ない／ションベン</td><td class="x">1倍</td></tr>
-          <tr class="bad"><td class="n">ヒフミ</td><td class="d">1・2・3</td><td class="x">負けると2倍</td></tr>
+          <tr class="bad"><td class="n">ヒフミ</td><td class="d">1・2・3<span class="rate">排出率：4.86%</span></td><td class="x">負けると2倍</td></tr>
         </table>
+        <p class="rate-note">排出率は、1回の番（役が出るまで最大3回振る）でその役が出る確率です。こぼれ（ションベン）は入れずに計算しています。</p>
         <h3 class="rule-sub">遊び方</h3>
         <ul class="rule-notes">
           <li>あなたとCPU3人の4人で遊びます。親は1局ごとに順番に回り、親が一周（4局）したら1回の終わりです。</li>
@@ -76,7 +77,7 @@
         <h2 id="end-title">結果</h2>
         <div class="sum" id="end-sum"></div>
         <p id="end-detail"></p>
-        <div class="controls"><button class="primary" id="again">もう一度</button></div>
+        <div class="controls"><button type="button" id="again-top">トップに戻る</button><button type="button" class="primary" id="again-same">同じレートで遊ぶ</button></div>
       </div>
     </div>
       <div id="banner" class="banner">読み込み中…</div>
@@ -99,9 +100,9 @@
       <div class="log" id="log"></div>
     </div>
   </div>
-<span id="site-version" class="site-version">v1.01</span>
+<span id="site-version" class="site-version">v1.02</span>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script type="module" src="script.js?v=2"></script>
+<script type="module" src="script.js?v=3"></script>
 <script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
 <script type="module" src="https://uko05.github.io/24_AccountCenter/account-status.js"></script>
 </body>

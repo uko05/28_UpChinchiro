@@ -193,3 +193,5 @@
   .table-btn .short { color: #ffcf9a; font-size: 0.78rem; }
   .rule-caution { margin: 12px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.05); color: var(--muted); font-size: 0.78rem; }
   #uko-account-status-slot { font-size: 0.78rem; }
+  .rule-table td.d .rate { display: block; margin-top: 2px; font-size: 0.72rem; letter-spacing: 0.02em; color: var(--muted); }
+  .rate-note { margin: 6px 0 0; color: var(--muted); font-size: 0.72rem; line-height: 1.5; }

@@ -802,6 +802,53 @@ function passOya(to) {
   });
 }
 
+// ===== 観客の声(2026-12-05)。音のファイルは使わずに作る =====
+// 歓声「おおぉ！」: 高さの違う声をたくさん重ね、口の形(お)の響きを付けて、少し上がりながら膨らむ
+// 拍手: 短い雑音の粒をたくさん散らす。落胆「あああぁ…」: 口の形(あ)で、下がりながら消える
+let crowdNoise = null;
+function crowdVoices(a, t, { n, vowel, from, to, len, amp, up }) {
+  const F = vowel === 'o' ? [[450, 5], [800, 6]] : [[750, 5], [1150, 6]];
+  const out = a.createGain(); out.gain.value = 1;
+  F.forEach(([f, q]) => { const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; out.connect(bp).connect(a.destination); });
+  for (let i = 0; i < n; i++) {
+    const o = a.createOscillator(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+    o.type = 'sawtooth';
+    const f0 = from * (0.75 + Math.random() * 0.6), st = t + Math.random() * 0.12;
+    o.frequency.setValueAtTime(f0, st);
+    o.frequency.exponentialRampToValueAtTime(f0 * (up ? 1.18 : 0.72), st + len * 0.8);
+    lfo.frequency.value = 4 + Math.random() * 3; lg.gain.value = f0 * 0.02; lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(amp / n, st + (up ? 0.25 : 0.12));
+    g.gain.exponentialRampToValueAtTime(0.0001, st + len);
+    o.connect(g).connect(out); o.start(st); o.stop(st + len + 0.05); lfo.start(st); lfo.stop(st + len + 0.05);
+  }
+}
+function applause(a, t, { len, claps, amp }) {
+  if (!crowdNoise) {
+    crowdNoise = a.createBuffer(1, Math.floor(a.sampleRate * 0.03), a.sampleRate);
+    const d = crowdNoise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  }
+  for (let i = 0; i < claps; i++) {
+    const st = t + 0.15 + Math.pow(Math.random(), 1.6) * len;   // 始めに多く、だんだんまばらに
+    const src = a.createBufferSource(); src.buffer = crowdNoise; src.playbackRate.value = 0.8 + Math.random() * 0.5;
+    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1200 + Math.random() * 1800; bp.Q.value = 1.2;
+    const g = a.createGain(); g.gain.value = amp * (0.5 + Math.random() * 0.5) * (1 - (st - t) / (len + 0.4));
+    src.connect(bp).connect(g).connect(a.destination); src.start(st);
+  }
+}
+function crowd(kind, mine) {
+  if (soundSel.value === 'none') return;
+  const v = mine ? 1 : 0.55;   // CPUの時は少し小さく
+  try {
+    const a = ac(), t = a.currentTime + 0.05;
+    if (kind === 'pin') { crowdVoices(a, t, { n: 16, vowel: 'o', from: 210, len: 1.8, amp: 0.55 * v, up: true }); applause(a, t + 0.2, { len: 2.6, claps: 140, amp: 0.22 * v }); }
+    else if (kind === 'zoro') { crowdVoices(a, t, { n: 14, vowel: 'o', from: 200, len: 1.4, amp: 0.45 * v, up: true }); applause(a, t + 0.15, { len: 1.9, claps: 90, amp: 0.18 * v }); }
+    else if (kind === '456') { crowdVoices(a, t, { n: 12, vowel: 'o', from: 190, len: 1.1, amp: 0.38 * v, up: true }); applause(a, t + 0.1, { len: 1.4, claps: 55, amp: 0.15 * v }); }
+    else if (kind === '123') { crowdVoices(a, t, { n: 14, vowel: 'a', from: 230, len: 1.6, amp: 0.42 * v, up: false }); }
+  } catch (e) { /* 音が出せない環境 */ }
+}
+
 // 画面の真ん中に大きく知らせる(SEつき)。消えるまで待つ
 function announce(html, cls, se) {
   bigEl.className = 'bigres';   // 前の人の役名の表示が残っていたら消す(重ならないように)
@@ -914,6 +961,7 @@ async function playEvents(evs) {
       const h = { label: ev.hand.label, cls: ev.hand.kind === 'pin' || ev.hand.kind === 'zoro' || ev.hand.kind === '456' ? 'strong' : (ev.hand.kind === '123' || ev.hand.kind === 'menashi') ? 'bad' : '' };
       setHand(seat, h, ev.try);
       showBig(seat, h, ev.sim.faces);
+      crowd(ev.hand.kind, SEATS[seat].me);   // 大きい役は歓声と拍手、ヒフミは落胆の声
       await wait(1100);
       if (ev.done && SEATS[seat].me) { await wait(250); await zoomCamera(false); }
       if (!ev.done) await wait(200);
@@ -983,6 +1031,7 @@ function showNotice(text) { banner(esc(text)); }
 
 async function startGame(t) {
   if (busy) return;
+  lastTable = t;
   busy = true;
   document.getElementById('start-ov').hidden = true;
   banner('卓を用意しています…');
@@ -1008,6 +1057,7 @@ async function beginFromServer(r, t) {
   myUP = me.up = r.state.balance;
   shown.up = myUP; shown.net = [...net];
   document.getElementById('start-ov').hidden = true;
+  lastTable = RATE_TABLES.find((x) => x.rate === r.state.rate) || lastTable;
   if (r.resume) {
     log('途中のゲームの続きから始めます');
     banner('途中のゲームの続きから始めます');
@@ -1091,7 +1141,16 @@ function showStart(notice = '') {
   clearDice(); SEATS.forEach((s, i) => setHand(i, null, 0)); net.fill(0); refreshSeats();
   banner(me.role === 'admin' ? '卓を選んでください' : 'ただいま準備中です');
 }
-document.getElementById('again').addEventListener('click', () => showStart());
+// 終わった後: 同じレートでもう一度(UPが足りなければトップへ)・トップに戻る
+let lastTable = null;
+document.getElementById('again-top').addEventListener('click', () => showStart());
+document.getElementById('again-same').addEventListener('click', () => {
+  const t = lastTable;
+  if (!t) return showStart();
+  if (me.up < t.line) return showStart(`${t.rate}UP卓に入るには、あと ${(t.line - me.up).toLocaleString()}UP 必要です`);
+  document.getElementById('end-ov').hidden = true;
+  startGame(t);
+});
 
 // 退出(途中でやめる): 残りは自動で振って精算。ペナルティ レート×3
 const leaveBtn = document.getElementById('leave-open');
@@ -1244,3 +1303,5 @@ stage.addEventListener('pointercancel', () => { drag = null; aim.innerHTML = '';
 resize();
 requestAnimationFrame(loop);
 boot();
+
+window.__crowd = (k, mine = true) => crowd(k, mine);   // 確かめ用
