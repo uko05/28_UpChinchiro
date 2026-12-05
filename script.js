@@ -1148,7 +1148,7 @@ async function renderRank() {
     `<li><span class="no">${i + 1}</span><img class="rk-av" src="${esc(avatarUrl(r.game, r.icon))}" alt=""><span class="nm">${esc(r.name || '名無し')}</span><span class="v ${r.v < 0 ? 'neg' : ''}">${fmtUp(r.v)}</span></li>`).join('')
     : '<li class="loading">まだだれも遊んでいません</li>';
   const t = rankData.updatedAt?.toDate?.();
-  document.getElementById('rank-time').textContent = `トップ5は4時間ごとに更新${t ? `（${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:00 更新）` : ''}。自分の順位は今の数字です。`;
+  document.getElementById('rank-time').textContent = `トップ5は 0・4・8・12・16・20時 に更新${t ? `（${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:00 更新）` : ''}。自分の順位は今の数字です。`;
   if (!me.oid) { meEl.innerHTML = '<span>ログインすると、自分の順位が出ます</span>'; return; }
   const c = me.chinchiro || {};
   const mine = rankTab === 'month' ? (c.monthKey === mk ? (c.monthNet || 0) : 0) : (c.net || 0);
