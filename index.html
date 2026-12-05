@@ -49,7 +49,7 @@
 <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/apple-touch-icon.png">
 <link rel="icon" sizes="192x192" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/android-chrome-192x192.png">
 <link rel="icon" sizes="512x512" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/android-chrome-512x512.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div class="table" id="stage">
@@ -60,60 +60,60 @@
     <!-- 左上: うーこの部屋 共通のハンバーガー(shared/sidebar.js が置く)。右上: 言語、その下にルール・ランキング・退出 -->
     <div class="top-right">
       <div class="lang-switch" id="lang-switch"><button type="button" class="on" data-lang="ja">JP</button><button type="button" data-lang="en">EN</button></div>
-      <button type="button" class="pill-btn" id="howto-open">ルール</button>
-      <button type="button" class="pill-btn" id="rank-open">ランキング</button>
-      <button type="button" class="pill-btn leave-btn" id="leave-open" hidden>退出</button>
+      <button type="button" class="pill-btn" id="howto-open" data-en="Rules">ルール</button>
+      <button type="button" class="pill-btn" id="rank-open" data-en="Ranking">ランキング</button>
+      <button type="button" class="pill-btn leave-btn" id="leave-open" hidden data-en="Leave">退出</button>
     </div>
     <div class="overlay rules" id="rank-ov" hidden>
       <div class="panel">
-        <h2>収支ランキング</h2>
-        <div class="rank-tabs" id="rank-tabs"><button type="button" class="on" data-tab="month">今月</button><button type="button" data-tab="all">累計</button></div>
+        <h2 data-en="Win/Loss Ranking">収支ランキング</h2>
+        <div class="rank-tabs" id="rank-tabs"><button type="button" class="on" data-tab="month" data-en="This month">今月</button><button type="button" data-tab="all" data-en="All time">累計</button></div>
         <p class="rank-note" id="rank-desc"></p>
         <ol class="rank-list" id="rank-list"></ol>
         <div class="rank-me" id="rank-me"></div>
         <p class="rank-note" id="rank-time"></p>
-        <div class="controls"><button type="button" class="primary" id="rank-close">閉じる</button></div>
+        <div class="controls"><button type="button" class="primary" id="rank-close" data-en="Close">閉じる</button></div>
       </div>
     </div>
     <div class="overlay rules" id="howto-ov" hidden>
       <div class="panel">
-        <h2>ルール</h2>
-        <h3 class="rule-sub">役一覧</h3>
+        <h2 data-en="Rules">ルール</h2>
+        <h3 class="rule-sub" data-en="Hands">役一覧</h3>
         <table class="rule-table">
-          <tr><th>役（強い順）</th><th>出目</th><th style="text-align:right">勝った時</th></tr>
-          <tr class="strong"><td class="n">ピンゾロ</td><td class="d">1・1・1<span class="rate">排出率：0.81%</span></td><td class="x">5倍</td></tr>
-          <tr class="strong"><td class="n">ゾロ目</td><td class="d">6・6・6〜2・2・2<span class="rate">排出率：4.05%</span></td><td class="x">3倍</td></tr>
-          <tr class="strong"><td class="n">シゴロ</td><td class="d">4・5・6<span class="rate">排出率：4.86%</span></td><td class="x">2倍</td></tr>
-          <tr><td class="n">目（6〜1）</td><td class="d">5・5・6 なら「6の目」</td><td class="x">1倍</td></tr>
-          <tr class="bad"><td class="n">目なし</td><td class="d">役が出ない／ションベン</td><td class="x">1倍</td></tr>
-          <tr class="bad"><td class="n">ヒフミ</td><td class="d">1・2・3<span class="rate">排出率：4.86%</span></td><td class="x">負けると2倍</td></tr>
+          <tr data-en="&lt;th&gt;Hand (strongest first)&lt;/th&gt;&lt;th&gt;Dice&lt;/th&gt;&lt;th style=&quot;text-align:right&quot;&gt;Win pays&lt;/th&gt;"><th>役（強い順）</th><th>出目</th><th style="text-align:right">勝った時</th></tr>
+          <tr class="strong" data-en="&lt;td class=&quot;n&quot;&gt;Pinzoro&lt;/td&gt;&lt;td class=&quot;d&quot;&gt;1-1-1&lt;span class=&quot;rate&quot;&gt;Chance: 0.81%&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;x&quot;&gt;5x&lt;/td&gt;"><td class="n">ピンゾロ</td><td class="d">1・1・1<span class="rate">排出率：0.81%</span></td><td class="x">5倍</td></tr>
+          <tr class="strong" data-en="&lt;td class=&quot;n&quot;&gt;Triples&lt;/td&gt;&lt;td class=&quot;d&quot;&gt;6-6-6 to 2-2-2&lt;span class=&quot;rate&quot;&gt;Chance: 4.05%&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;x&quot;&gt;3x&lt;/td&gt;"><td class="n">ゾロ目</td><td class="d">6・6・6〜2・2・2<span class="rate">排出率：4.05%</span></td><td class="x">3倍</td></tr>
+          <tr class="strong" data-en="&lt;td class=&quot;n&quot;&gt;Shigoro&lt;/td&gt;&lt;td class=&quot;d&quot;&gt;4-5-6&lt;span class=&quot;rate&quot;&gt;Chance: 4.86%&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;x&quot;&gt;2x&lt;/td&gt;"><td class="n">シゴロ</td><td class="d">4・5・6<span class="rate">排出率：4.86%</span></td><td class="x">2倍</td></tr>
+          <tr data-en="&lt;td class=&quot;n&quot;&gt;Point (6 to 1)&lt;/td&gt;&lt;td class=&quot;d&quot;&gt;5-5-6 is &quot;Point 6&quot;&lt;/td&gt;&lt;td class=&quot;x&quot;&gt;1x&lt;/td&gt;"><td class="n">目（6〜1）</td><td class="d">5・5・6 なら「6の目」</td><td class="x">1倍</td></tr>
+          <tr class="bad" data-en="&lt;td class=&quot;n&quot;&gt;No Point&lt;/td&gt;&lt;td class=&quot;d&quot;&gt;No hand / Spill&lt;/td&gt;&lt;td class=&quot;x&quot;&gt;1x&lt;/td&gt;"><td class="n">目なし</td><td class="d">役が出ない／ションベン</td><td class="x">1倍</td></tr>
+          <tr class="bad" data-en="&lt;td class=&quot;n&quot;&gt;Hifumi&lt;/td&gt;&lt;td class=&quot;d&quot;&gt;1-2-3&lt;span class=&quot;rate&quot;&gt;Chance: 4.86%&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;x&quot;&gt;Lose 2x&lt;/td&gt;"><td class="n">ヒフミ</td><td class="d">1・2・3<span class="rate">排出率：4.86%</span></td><td class="x">負けると2倍</td></tr>
         </table>
-        <p class="rate-note">排出率は、1回の番（役が出るまで最大3回振る）でその役が出る確率です。こぼれ（ションベン）は入れずに計算しています。</p>
-        <h3 class="rule-sub">遊び方</h3>
+        <p class="rate-note" data-en="&quot;Chance&quot; is the probability of getting that hand in one turn (up to 3 throws until a hand appears). Spills are not counted.">排出率は、1回の番（役が出るまで最大3回振る）でその役が出る確率です。こぼれ（ションベン）は入れずに計算しています。</p>
+        <h3 class="rule-sub" data-en="How to play">遊び方</h3>
         <ul class="rule-notes">
-          <li>あなたとCPU3人の4人で遊びます。親は1局ごとに順番に回り、親が一周（4局）したら1回の終わりです。</li>
-          <li>入る時に入場料を払います。持ちUPが入場ラインより少ないと入れません。</li>
-          <li>どんぶりの上をなぞって離すと、サイコロを振ります。なぞった長さが勢いです。</li>
-          <li>ゾロ目は数字が大きいほど強く、目も数字が大きいほど強いです。</li>
-          <li>同じ2つと違う1つが出たら、違う1つの数字が「目」になります。</li>
-          <li>役が出るまで3回まで振れます。3回とも出なければ「目なし」です。</li>
-          <li>どんぶりの外にこぼれた（ションベン）時は、目なしと同じです。振り直せます。</li>
-          <li>親が役を出しても、子は全員振ります。親と子を比べて、強い方の勝ちです。同じ強さは引き分けです。</li>
-          <li>払うUP ＝ 卓のレート × 勝った役の倍率。負けた側がヒフミなら、さらに2倍です（いちばん大きくて10倍）。</li>
-          <li>途中で持ちUPが0になったら、その局で退場です。</li>
-          <li>途中で「退出」すると、残りは自動で振って精算し、ペナルティとして卓のレートの3倍のUPを払います。ページを閉じて1時間戻らなかった時も同じです（1時間以内に戻れば続きから遊べます）。</li>
-          <li>遊ぶには、アカウントセンターでのログインが必要です。</li>
+          <li data-en="You play with 3 CPU players (4 in total). The dealer changes every round, and one game ends when the dealer has gone around once (4 rounds).">あなたとCPU3人の4人で遊びます。親は1局ごとに順番に回り、親が一周（4局）したら1回の終わりです。</li>
+          <li data-en="You pay an entry fee when you sit down. You can&#x27;t join if your UP is below the table&#x27;s minimum.">入る時に入場料を払います。持ちUPが入場ラインより少ないと入れません。</li>
+          <li data-en="Swipe over the bowl and release to throw the dice. The longer the swipe, the stronger the throw.">どんぶりの上をなぞって離すと、サイコロを振ります。なぞった長さが勢いです。</li>
+          <li data-en="Higher triples are stronger, and higher points are stronger.">ゾロ目は数字が大きいほど強く、目も数字が大きいほど強いです。</li>
+          <li data-en="When two dice match and one is different, the different one is your point.">同じ2つと違う1つが出たら、違う1つの数字が「目」になります。</li>
+          <li data-en="You can throw up to 3 times until you get a hand. If none of the 3 throws makes a hand, it&#x27;s No Point.">役が出るまで3回まで振れます。3回とも出なければ「目なし」です。</li>
+          <li data-en="If a die falls out of the bowl (Spill), it counts as No Point. You can throw again.">どんぶりの外にこぼれた（ションベン）時は、目なしと同じです。振り直せます。</li>
+          <li data-en="Even if the dealer makes a hand, every other player still throws. Each player is compared with the dealer, and the stronger hand wins. Equal hands are a draw.">親が役を出しても、子は全員振ります。親と子を比べて、強い方の勝ちです。同じ強さは引き分けです。</li>
+          <li data-en="UP paid = table rate × the winning hand&#x27;s multiplier. If the loser has Hifumi, it doubles again (up to 10x).">払うUP ＝ 卓のレート × 勝った役の倍率。負けた側がヒフミなら、さらに2倍です（いちばん大きくて10倍）。</li>
+          <li data-en="If your UP drops to 0 during a game, you&#x27;re out after that round.">途中で持ちUPが0になったら、その局で退場です。</li>
+          <li data-en="If you &quot;Leave&quot; mid-game, the rest is thrown automatically and settled, and you pay a penalty of 3x the table rate. The same applies if you close the page and don&#x27;t come back within 1 hour (come back within 1 hour to continue).">途中で「退出」すると、残りは自動で振って精算し、ペナルティとして卓のレートの3倍のUPを払います。ページを閉じて1時間戻らなかった時も同じです（1時間以内に戻れば続きから遊べます）。</li>
+          <li data-en="You need to log in at the Account Center to play.">遊ぶには、アカウントセンターでのログインが必要です。</li>
         </ul>
-        <p class="rule-caution">UPは「うーこの部屋」の中だけで使うポイントです。お金や景品に換えることはできません。</p>
-        <div class="controls"><button type="button" class="primary" id="howto-close">閉じる</button></div>
+        <p class="rule-caution" data-en="UP is a point used only within Uko&#x27;s Room. It can&#x27;t be exchanged for money or prizes.">UPは「うーこの部屋」の中だけで使うポイントです。お金や景品に換えることはできません。</p>
+        <div class="controls"><button type="button" class="primary" id="howto-close" data-en="Close">閉じる</button></div>
       </div>
     </div>
     <div class="overlay" id="start-ov">
       <div class="panel">
-        <h2>卓を選ぶ</h2>
-        <p>持っているUP：<b id="my-up-start">0</b>UP</p>
+        <h2 data-en="Choose a table">卓を選ぶ</h2>
+        <p data-en="Your UP: &lt;b id=&quot;my-up-start&quot;&gt;0&lt;/b&gt; UP">持っているUP：<b id="my-up-start">0</b>UP</p>
         <div class="tables" id="table-list"></div>
-        <p>親が一周（4局）で1回です。途中で持ちUPが0になったら、その局で退場です。</p>
+        <p data-en="One game = the dealer goes around once (4 rounds). If your UP drops to 0 during a game, you&#x27;re out after that round.">親が一周（4局）で1回です。途中で持ちUPが0になったら、その局で退場です。</p>
       </div>
     </div>
     <div class="overlay" id="end-ov" hidden>
@@ -121,17 +121,17 @@
         <h2 id="end-title">結果</h2>
         <div class="sum" id="end-sum"></div>
         <p id="end-detail"></p>
-        <div class="controls"><button type="button" id="again-top">トップに戻る</button><button type="button" class="primary" id="again-same">同じレートで遊ぶ</button></div>
+        <div class="controls"><button type="button" id="again-top" data-en="Back to top">トップに戻る</button><button type="button" class="primary" id="again-same" data-en="Play the same table">同じレートで遊ぶ</button></div>
       </div>
     </div>
       <div id="banner" class="banner">読み込み中…</div>
     <!-- フッター: いつものアカウント表示(本番は 24_AccountCenter/account-status.js) -->
-    <div class="foot" id="foot"><span id="uko-account-status-slot"></span><span class="foot-up">持ちUP <b id="foot-up">-</b></span></div>
+    <div class="foot" id="foot"><span id="uko-account-status-slot"></span><span class="foot-up" data-en="UP &lt;b id=&quot;foot-up&quot;&gt;-&lt;/b&gt;">持ちUP <b id="foot-up">-</b></span></div>
     <div class="overlay" id="leave-ov" hidden>
       <div class="panel">
-        <h2>退出しますか？</h2>
+        <h2 data-en="Leave the game?">退出しますか？</h2>
         <p id="leave-text"></p>
-        <div class="controls"><button type="button" id="leave-no">続ける</button><button type="button" class="primary" id="leave-yes">退出する</button></div>
+        <div class="controls"><button type="button" id="leave-no" data-en="Keep playing">続ける</button><button type="button" class="primary" id="leave-yes" data-en="Leave">退出する</button></div>
       </div>
     </div>
     <!-- 音と演出の決まった設定(試作で選んだもの)。画面には出さない -->
@@ -144,9 +144,9 @@
       <div class="log" id="log"></div>
     </div>
   </div>
-<span id="site-version" class="site-version">v1.10</span>
+<span id="site-version" class="site-version">v1.11</span>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script type="module" src="script.js?v=8"></script>
+<script type="module" src="script.js?v=9"></script>
 <script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
 <script type="module" src="https://uko05.github.io/24_AccountCenter/account-status.js"></script>
 </body>

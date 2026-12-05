@@ -6,6 +6,27 @@ import { doc, getDoc, collection, query, where, getCountFromServer } from 'https
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
+// ===================== 言語(2026-12-06) =====================
+// うーこの部屋 共通の保存場所(localStorage 'lang')を読み書きして、ほかのサイトと引き継ぐ。
+// 文字は tx('日本語', 'English') で出し分ける。静的な文字は index.html の data-en。
+let lang = 'ja';
+try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'ja'; } catch (e) {}
+const tx = (ja, en) => (lang === 'en' ? en : ja);
+// 役の名前(サーバーは日本語の label を返すので、英語は kind・rank から作る)
+function handLabel(h) {
+  if (!h) return '';
+  if (lang !== 'en' || !h.kind) return h.label || '';
+  if (h.spill || h.label === 'ションベン') return 'Spill';
+  switch (h.kind) {
+    case 'pin': return 'Pinzoro';
+    case 'zoro': return `Triple ${h.rank - 90}s`;
+    case '456': return 'Shigoro';
+    case '123': return 'Hifumi';
+    case 'me': return `Point ${h.rank}`;
+    default: return 'No Point';
+  }
+}
+
 // ===================== 見た目(three.js) =====================
 const stage = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -250,10 +271,29 @@ const HAND_GAP = 1.0;         // 手に持った3つの間隔
 const RATE_TABLES = [{ rate: 10, line: 100, fee: 5 }, { rate: 100, line: 1000, fee: 50 }];
 const SEATS = [
   { name: 'あなた', short: '自', color: '#d9a441', pos: [0, 5.75], me: true },
-  { name: 'シュバルン', short: 'シ', color: '#7fb6e0', pos: [8.6, 0.2] },
-  { name: 'アッシャ', short: 'ア', color: '#e59bb5', pos: [0, -5.55] },
-  { name: 'クラバー', short: 'ク', color: '#9fd08a', pos: [-8.6, 0.2] },
+  { name: 'シュバルン', short: 'シ', color: '#7fb6e0', pos: [8.6, 0.2], ja: 'シュバルン', en: 'Schwarn', ja1: 'シ', en1: 'S' },
+  { name: 'アッシャ', short: 'ア', color: '#e59bb5', pos: [0, -5.55], ja: 'アッシャ', en: 'Asha', ja1: 'ア', en1: 'A' },
+  { name: 'クラバー', short: 'ク', color: '#9fd08a', pos: [-8.6, 0.2], ja: 'クラバー', en: 'Clabber', ja1: 'ク', en1: 'C' },
 ];
+// CPUの名前と頭文字を、今の言語にそろえる
+function applySeatNames() {
+  SEATS.forEach((s, i) => {
+    if (s.me) {   // ログイン前の自分の札(ログイン後は名前とアイコンになる)
+      if (s.custom) return;
+      s.name = tx('あなた', 'You'); s.short = tx('自', 'Me');
+      const el = seatEls?.[i]; if (!el) return;
+      el.querySelector('.seat-name').textContent = s.name;
+      const av = el.querySelector('div.avatar'); if (av) av.textContent = s.short;
+      return;
+    }
+    s.name = tx(s.ja, s.en); s.short = tx(s.ja1, s.en1);
+    const el = seatEls?.[i]; if (!el) return;
+    el.querySelector('.seat-name').textContent = s.name;
+    const av = el.querySelector('.avatar'); if (av) av.textContent = s.short;
+  });
+  seatEls?.forEach((el) => { const o = el.querySelector('.oya'); if (o) o.textContent = tx('親', 'Dealer'); });
+}
+const whoName = (i) => (SEATS[i].me ? tx('あなた', 'You') : SEATS[i].name);
 const BOWL_PULL = 0.26;   // 振る人の方へ、どんぶりを寄せる割合
 const bowlTarget = { x: 0, z: 0 };
 const CAM_FAR = { pos: new THREE.Vector3(0, 16.4, 4.8), look: new THREE.Vector3(0, 0, 0.45) };
@@ -280,11 +320,12 @@ const seatsEl = document.getElementById('seats');
 const seatEls = SEATS.map((s, i) => {
   const el = document.createElement('div');
   el.className = 'seat s' + i;
-  el.innerHTML = `<div class="seat-top"><div class="avatar" style="background:${s.color}">${s.short}</div><div class="seat-name">${s.name}</div><span class="oya">親</span></div>
+  el.innerHTML = `<div class="seat-top"><div class="avatar" style="background:${s.color}">${s.short}</div><div class="seat-name">${s.name}</div><span class="oya">${tx('親', 'Dealer')}</span></div>
     <div class="seat-up"></div><div class="seat-bottom"><div class="seat-hand"></div><div class="seat-tries"><i></i><i></i><i></i></div></div>`;
   seatsEl.appendChild(el);
   return el;
 });
+applySeatNames();
 // 札は CSS で画面の端に置く。画面上の位置は札そのものから測る
 function seatScreen(i) {
   const r = stage.getBoundingClientRect(), e = seatEls[i].getBoundingClientRect();
@@ -370,7 +411,9 @@ function loop(now) {
 }
 
 const bannerEl = document.getElementById('banner'), logEl = document.getElementById('log');
-const banner = (h) => { bannerEl.innerHTML = h; };
+// 文字か「文字を返す関数」を受け取る。関数なら言語を切り替えた時に出し直す
+let bannerSrc = null;
+const banner = (h) => { bannerSrc = h; bannerEl.innerHTML = typeof h === 'function' ? h() : h; };
 const log = (h) => { logEl.insertAdjacentHTML('beforeend', h + '<br>'); logEl.scrollTop = logEl.scrollHeight; };
 let myUP = 1000;
 let rankNet = 0;   // ランキング用の勝ち負けの合計(入場料は入れない。途中退出のペナルティは入れる)
@@ -384,9 +427,11 @@ function refreshSeats(turn = -1, oya = -1) {
     el.querySelector('.seat-up').innerHTML = seatValueText(i);
   });
 }
+const seatHands = [null, null, null, null];   // 言語を切り替えた時に出し直す用
 function setHand(i, h, tries) {
+  seatHands[i] = h;
   const el = seatEls[i].querySelector('.seat-hand');
-  el.textContent = h ? h.label : '';
+  el.textContent = h ? handLabel(h) : '';
   el.className = 'seat-hand ' + (h ? h.cls : '');
   [...seatEls[i].querySelectorAll('.seat-tries i')].forEach((d, k) => d.classList.toggle('used', k < tries));
 }
@@ -400,7 +445,7 @@ function gameNetText() {
   const v = Math.round(shown.up - g.startUp);
   return `<span class="gnet ${v > 0 ? 'plus' : v < 0 ? 'minus' : ''}">（${v >= 0 ? '+' : ''}${v.toLocaleString()}）</span>`;
 }
-function seatValueText(i) { return SEATS[i].me ? `持ちUP <b>${Math.round(shown.up).toLocaleString()}</b>${gameNetText()}` : `収支 <b>${shown.net[i] >= 0 ? '+' : ''}${Math.round(shown.net[i]).toLocaleString()}</b>`; }
+function seatValueText(i) { return SEATS[i].me ? `${tx('持ちUP', 'UP')} <b>${Math.round(shown.up).toLocaleString()}</b>${gameNetText()}` : `${tx('収支', 'Net')} <b>${shown.net[i] >= 0 ? '+' : ''}${Math.round(shown.net[i]).toLocaleString()}</b>`; }
 // コインが何百枚も届く時に、1枚ごとに画面を書き換えると描くのが追いつかず、音と字幕がずれる(2026-12-05)。
 // 数字の書き換え・札の弾みは、1コマ(requestAnimationFrame)に1回だけまとめてやる
 const dirtySeats = new Set(), lastPulse = new Map();
@@ -648,9 +693,9 @@ function praise(to, level) {
 // 受け取りが大きい時、最後に真ん中にドンと出す
 function bigWin(to, amount, rate) {
   const x = amount / rate;
-  const text = x >= 10 ? '超大勝ち！！' : x >= 5 ? '大勝ち！' : x >= 3 ? 'ナイス！' : '';
+  const text = x >= 10 ? tx('超大勝ち！！', 'HUGE WIN!!') : x >= 5 ? tx('大勝ち！', 'BIG WIN!') : x >= 3 ? tx('ナイス！', 'Nice!') : '';
   if (!text) return false;
-  const who = SEATS[to].me ? 'あなた' : SEATS[to].name;
+  const who = whoName(to);
   const el = document.createElement('div');
   el.className = 'bigwin';
   el.innerHTML = `<div class="t">${text}</div><div class="v">${who}　+${Math.round(amount).toLocaleString()}UP</div>`;
@@ -770,10 +815,10 @@ function floatAt(i, text, cls) {
 let waitPlayer = null;
 const bigEl = document.getElementById('bigres');
 function showBig(i, h, faces) {
-  const who = SEATS[i].me ? 'あなた' : SEATS[i].name;
-  const dice = h.label === 'ションベン' ? 'どんぶりの外にこぼれました' : [...faces].sort((a, b) => a - b).join('・');
+  const who = whoName(i);
+  const dice = (h.spill || h.label === 'ションベン') ? tx('どんぶりの外にこぼれました', 'A die fell out of the bowl') : [...faces].sort((a, b) => a - b).join(tx('・', '-'));
   bigEl.className = 'bigres';
-  bigEl.innerHTML = `<div class="who">${who}</div><div class="name">${h.label}</div><div class="dice">${dice}</div>`;
+  bigEl.innerHTML = `<div class="who">${esc(who)}</div><div class="name">${handLabel(h)}</div><div class="dice">${dice}</div>`;
   void bigEl.offsetWidth;   // アニメーションをやり直す
   bigEl.className = 'bigres show ' + h.cls;
 }
@@ -786,9 +831,9 @@ function passOya(to) {
   const a = from >= 0 ? seatScreen(from) : { x: r.width / 2, y: r.height * 0.45 };
   refreshSeats(-1, -1);   // 移っている間は、どの札にも「親」を出さない
   const tk = document.createElement('div');
-  tk.className = 'oya-token'; tk.textContent = '親';
+  tk.className = 'oya-token' + (lang === 'en' ? ' en' : ''); tk.textContent = tx('親', 'Dealer');
   stage.appendChild(tk);
-  banner(`親が <b>${SEATS[to].me ? 'あなた' : SEATS[to].name}</b> に移ります`);
+  banner(() => tx(`親が <b>${esc(whoName(to))}</b> に移ります`, `The dealer passes to <b>${esc(whoName(to))}</b>`));
   const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 90;
   const sp = speedMul();
   const anim = tk.animate([
@@ -864,7 +909,8 @@ window.ukoCanAutoReload = () => !token && !busy;
 
 // 自分の札: アイコンと名前(おみくじと同じ)
 function applyMyCard() {
-  SEATS[0].name = me.name || '名無し';
+  SEATS[0].custom = true;
+  SEATS[0].name = me.name || tx('名無し', 'No name');
   const el = seatEls[0];
   el.querySelector('.seat-name').textContent = SEATS[0].name;
   el.querySelector('.avatar').outerHTML = `<img class="avatar avatar-img" src="${esc(avatarUrl(me.game, me.icon))}" alt="">`;
@@ -900,7 +946,7 @@ async function playEvents(evs) {
       SEATS.forEach((s, i) => setHand(i, null, 0));
       clearDice(); lastSeat = -1;
       await passOya(ev.seat);
-      await announce(SEATS[ev.seat].me ? 'あなたが親です' : `<small>第${ev.k + 1}局</small>${esc(SEATS[ev.seat].name)}が親です`, SEATS[ev.seat].me ? 'gold' : '', seOya);
+      await announce(SEATS[ev.seat].me ? tx('あなたが親です', "You're the dealer") : tx(`<small>第${ev.k + 1}局</small>${esc(SEATS[ev.seat].name)}が親です`, `<small>Round ${ev.k + 1}</small>${esc(SEATS[ev.seat].name)} is the dealer`), SEATS[ev.seat].me ? 'gold' : '', seOya);
     } else if (ev.t === 'throw') {
       const seat = ev.seat;
       if (seat !== lastSeat) {
@@ -911,7 +957,9 @@ async function playEvents(evs) {
         lastSeat = seat;
       }
       setHand(seat, null, ev.try);
-      banner(`第${ev.k + 1}局　<b>${esc(SEATS[seat].me ? 'あなた' : SEATS[seat].name)}${seat === game.oya ? '（親）' : ''}</b> の番　${ev.try}投目`);
+      const isOya = seat === game.oya;
+      banner(() => tx(`第${ev.k + 1}局　<b>${esc(whoName(seat))}${isOya ? '（親）' : ''}</b> の番　${ev.try}投目`,
+        `Round ${ev.k + 1}　<b>${esc(whoName(seat))}${isOya ? ' (Dealer)' : ''}</b>'s turn　Throw ${ev.try}`));
       if (!SEATS[seat].me) {   // CPU: 手に持って、少し間をおいてから投げる
         const d = SEATS[seat].pos, dl = Math.hypot(d[0] - bowlTarget.x, d[1] - bowlTarget.z) || 1;
         const ux = (d[0] - bowlTarget.x) / dl, uz = (d[1] - bowlTarget.z) / dl;
@@ -921,7 +969,7 @@ async function playEvents(evs) {
         await wait(550);
       }
       await playSim(ev.sim);
-      const h = { label: ev.hand.label, cls: ev.hand.kind === 'pin' || ev.hand.kind === 'zoro' || ev.hand.kind === '456' ? 'strong' : (ev.hand.kind === '123' || ev.hand.kind === 'menashi') ? 'bad' : '' };
+      const h = { label: ev.hand.label, kind: ev.hand.kind, rank: ev.hand.rank, spill: ev.hand.spill, cls: ev.hand.kind === 'pin' || ev.hand.kind === 'zoro' || ev.hand.kind === '456' ? 'strong' : (ev.hand.kind === '123' || ev.hand.kind === 'menashi') ? 'bad' : '' };
       setHand(seat, h, ev.try);
       showBig(seat, h, ev.sim.faces);
       await wait(1100);
@@ -930,8 +978,8 @@ async function playEvents(evs) {
     } else if (ev.t === 'settle') {
       refreshSeats(-1, ev.oya);
       clearDice(); lastSeat = -1;
-      banner(`第${ev.k + 1}局　精算`);
-      await announce('精算タイム！', 'gold', seSettle);
+      banner(() => tx(`第${ev.k + 1}局　精算`, `Round ${ev.k + 1}　Settlement`));
+      await announce(tx('精算タイム！', 'Settlement!'), 'gold', seSettle);
       shown.up = myUP; shown.net = [...net];
       await payCoins(ev.transfers, game.rate, ev.oya);
       ev.net.forEach((v, i) => { net[i] = v; });
@@ -950,7 +998,9 @@ async function myTurns() {
     if (lastSeat !== seat) { clearDice(); refreshSeats(seat, game.oya); await moveBowlTo(seat); await zoomCamera(true); lastSeat = seat; }
     refreshSeats(seat, game.oya);
     setHand(seat, null, game.tries + 1);
-    banner(`第${game.k + 1}局　<b>あなた${game.oya === 0 ? '（親）' : ''}</b> の番　${game.tries + 1}投目　どんぶりの上をなぞって振ってください`);
+    const k = game.k, tri = game.tries + 1, isOya = game.oya === 0;
+    banner(() => tx(`第${k + 1}局　<b>あなた${isOya ? '（親）' : ''}</b> の番　${tri}投目　どんぶりの上をなぞって振ってください`,
+      `Round ${k + 1}　<b>Your${isOya ? ' (Dealer)' : ''}</b> turn　Throw ${tri}　Swipe over the bowl to throw`));
     newDice();
     hand = { x: bowlTarget.x, z: bowlTarget.z + 2.15, side: { x: 1, z: 0 } };
     layoutHand();
@@ -962,7 +1012,7 @@ async function myTurns() {
     let r;
     try {
       busy = true;
-      banner('サイコロが転がっています…');
+      banner(() => tx('サイコロが転がっています…', 'Rolling…'));
       r = await call('chinchiroThrow', {
         token, hx: hand0.x - bowlTarget.x, hz: hand0.z - bowlTarget.z, sx: hand0.side.x, sz: hand0.side.z, dx: inp.dx, dz: inp.dz, power: inp.power,
       });
@@ -986,17 +1036,17 @@ function handleError(e) {
   console.error('[chinchiro]', e);
   stage.classList.remove('my-turn');
   const code = e?.code || '';
-  if (code.includes('aborted')) { showNotice('通信が重なったため、続きから読み込み直します。'); setTimeout(() => location.reload(), 1500); return; }
-  showNotice('通信に失敗しました。少し待ってから開き直してください。');
+  if (code.includes('aborted')) { showNotice(() => tx('通信が重なったため、続きから読み込み直します。', 'Requests overlapped. Reloading to continue…')); setTimeout(() => location.reload(), 1500); return; }
+  showNotice(() => tx('通信に失敗しました。少し待ってから開き直してください。', 'Connection failed. Please wait a moment and reopen the page.'));
 }
-function showNotice(text) { banner(esc(text)); }
+function showNotice(f) { banner(() => esc(f())); }
 
 async function startGame(t) {
   if (busy) return;
   lastTable = t;
   busy = true;
   document.getElementById('start-ov').hidden = true;
-  banner('卓を用意しています…');
+  banner(() => tx('卓を用意しています…', 'Preparing the table…'));
   let r;
   try {
     r = await call('chinchiroStart', { rate: t.rate, seatDirs: SEATS.map((s) => ({ x: s.pos[0], z: s.pos[1] })) });
@@ -1004,8 +1054,8 @@ async function startGame(t) {
     busy = false;
     document.getElementById('start-ov').hidden = false;
     const msg = e?.message || '';
-    if (/not enough UP/.test(msg)) return showStart('UPが足りません');
-    if (/not open yet/.test(msg)) return showStart('ただいま準備中です（管理者のみ遊べます）');
+    if (/not enough UP/.test(msg)) return showStart(() => tx('UPが足りません', 'Not enough UP'));
+    if (/not open yet/.test(msg)) return showStart(() => tx('ただいま準備中です（管理者のみ遊べます）', 'Coming soon (admins only for now)'));
     return handleError(e);
   }
   busy = false;
@@ -1022,9 +1072,9 @@ async function beginFromServer(r, t) {
   lastTable = RATE_TABLES.find((x) => x.rate === r.state.rate) || lastTable;
   if (r.resume) {
     log('途中のゲームの続きから始めます');
-    banner('途中のゲームの続きから始めます');
+    banner(() => tx('途中のゲームの続きから始めます', 'Continuing your unfinished game'));
     curOya = game.oya; refreshSeats(-1, game.oya);
-    (r.state.res || []).forEach((h, i) => setHand(i, h ? { label: h.label, cls: '' } : null, 0));
+    (r.state.res || []).forEach((h, i) => setHand(i, h ? { label: h.label, kind: h.kind, rank: h.rank, spill: h.spill, cls: '' } : null, 0));
   } else {
     log(`<b>${game.rate}UP卓</b>に入場（入場料 ${game.fee}UP）`);
     curOya = -1; refreshSeats();
@@ -1037,7 +1087,7 @@ async function beginFromServer(r, t) {
 async function leaveGame() {
   if (!token) return;
   busy = true;
-  banner('残りを自動で振って精算しています…');
+  banner(() => tx('残りを自動で振って精算しています…', 'Auto-throwing the rest and settling…'));
   try {
     const r = await call('chinchiroLeave', { token });
     busy = false;
@@ -1059,19 +1109,30 @@ function finishGame(fin, left = false) {
   c.net = (c.net || 0) + fin.rankNet; c.games = (c.games || 0) + 1;
   if (c.monthKey === mk) c.monthNet = (c.monthNet || 0) + fin.rankNet; else { c.monthKey = mk; c.monthNet = fin.rankNet; }
   me.chinchiro = c;
-  const total = fin.delta - (game?.fee || 0);
-  document.getElementById('end-title').textContent = left ? '途中で退出しました' : game.busted ? '持ちUPがなくなりました' : '親が一周しました';
-  const sumEl = document.getElementById('end-sum');
-  sumEl.textContent = `${total >= 0 ? '+' : ''}${total.toLocaleString()} UP`;
-  sumEl.style.color = total > 0 ? 'var(--win)' : total < 0 ? 'var(--lose)' : 'var(--muted)';
-  document.getElementById('end-detail').textContent = `勝ち負け ${game.net[0] >= 0 ? '+' : ''}${game.net[0]}UP、入場料 −${game.fee}UP` + (fin.penalty ? `、退出のペナルティ −${fin.penalty}UP` : '') + `。持ちUP ${myUP.toLocaleString()}UP`;
+  endInfo = { total: fin.delta - (game?.fee || 0), left, busted: game.busted, net0: game.net[0], fee: game.fee, penalty: fin.penalty || 0, up: myUP };
+  renderEnd();
   document.getElementById('end-ov').hidden = false;
-  banner('おつかれさまでした');
+  banner(() => tx('おつかれさまでした', 'Thanks for playing'));
   refreshSeats();
+}
+let endInfo = null;
+function renderEnd() {
+  const e = endInfo; if (!e) return;
+  document.getElementById('end-title').textContent = e.left ? tx('途中で退出しました', 'You left the game') : e.busted ? tx('持ちUPがなくなりました', 'You ran out of UP') : tx('親が一周しました', 'The dealer went around once');
+  const sumEl = document.getElementById('end-sum');
+  sumEl.textContent = `${e.total >= 0 ? '+' : ''}${e.total.toLocaleString()} UP`;
+  sumEl.style.color = e.total > 0 ? 'var(--win)' : e.total < 0 ? 'var(--lose)' : 'var(--muted)';
+  const sg = e.net0 >= 0 ? '+' : '';
+  document.getElementById('end-detail').textContent = tx(
+    `勝ち負け ${sg}${e.net0}UP、入場料 −${e.fee}UP` + (e.penalty ? `、退出のペナルティ −${e.penalty}UP` : '') + `。持ちUP ${e.up.toLocaleString()}UP`,
+    `Win/loss ${sg}${e.net0} UP, entry fee −${e.fee} UP` + (e.penalty ? `, leave penalty −${e.penalty} UP` : '') + `. Your UP: ${e.up.toLocaleString()} UP`);
 }
 
 // 卓を選ぶ画面。UPが足りない時は、UPを集める所へ案内する
+let startNotice = '';
 function showStart(notice = '') {
+  startNotice = notice;
+  const noticeText = typeof notice === 'function' ? notice() : notice;
   if (!token) game = null;   // 卓を選ぶ画面では、この回の収支は出さない
   document.getElementById('end-ov').hidden = true;
   const ov = document.getElementById('start-ov');
@@ -1081,9 +1142,9 @@ function showStart(notice = '') {
   const list = document.getElementById('table-list');
   list.innerHTML = '';
   if (!me.uid || !me.oid) {
-    list.innerHTML = `<p class="need">${me.uid ? 'おみくじのIDとつながっていません。アカウントセンターでつなげてください。' : 'UPチンチロで遊ぶには、アカウントセンターでのログインが必要です。'}</p>
-      <a class="table-btn primary link-btn" href="https://uko05.github.io/24_AccountCenter/" target="_blank" rel="noopener"><b>アカウントセンターへ</b></a>`;
-    banner('ログインしてください');
+    list.innerHTML = `<p class="need">${me.uid ? tx('おみくじのIDとつながっていません。アカウントセンターでつなげてください。', 'Your account is not linked to an Omikuji ID. Please link it at the Account Center.') : tx('UPチンチロで遊ぶには、アカウントセンターでのログインが必要です。', 'To play UP Chinchiro, please log in at the Account Center.')}</p>
+      <a class="table-btn primary link-btn" href="https://uko05.github.io/24_AccountCenter/" target="_blank" rel="noopener"><b>${tx('アカウントセンターへ', 'Go to the Account Center')}</b></a>`;
+    banner(() => tx('ログインしてください', 'Please log in'));
     return;
   }
   RATE_TABLES.forEach((t) => {
@@ -1091,18 +1152,19 @@ function showStart(notice = '') {
     const ok = me.up >= t.line;
     b.className = 'table-btn' + (ok ? ' primary' : '');
     b.disabled = !ok;
-    b.innerHTML = `<b>${t.rate}UP卓</b><span>入場ライン ${t.line.toLocaleString()}UP・入場料 ${t.fee}UP</span>` + (ok ? '' : `<span class="short">あと ${(t.line - me.up).toLocaleString()}UP</span>`);
+    b.innerHTML = tx(`<b>${t.rate}UP卓</b><span>入場ライン ${t.line.toLocaleString()}UP・入場料 ${t.fee}UP</span>`, `<b>${t.rate} UP table</b><span>Min. ${t.line.toLocaleString()} UP · Fee ${t.fee} UP</span>`)
+      + (ok ? '' : `<span class="short">${tx(`あと ${(t.line - me.up).toLocaleString()}UP`, `${(t.line - me.up).toLocaleString()} UP short`)}</span>`);
     b.addEventListener('click', () => startGame(t));
     list.appendChild(b);
   });
   if (me.up < RATE_TABLES[0].line) {
-    list.insertAdjacentHTML('beforeend', `<p class="need">UPが足りません。UPを集めてからまた来てください。</p>
-      <div class="need-links"><a class="link-btn" href="https://uko05.github.io/08_UPoint/" target="_blank" rel="noopener">ミッションでUPを集める</a>
-      <a class="link-btn" href="https://uko05.github.io/14_GenshinOmikuji/" target="_blank" rel="noopener">おみくじでUPを集める</a></div>`);
+    list.insertAdjacentHTML('beforeend', `<p class="need">${tx('UPが足りません。UPを集めてからまた来てください。', 'Not enough UP. Collect some UP and come back.')}</p>
+      <div class="need-links"><a class="link-btn" href="https://uko05.github.io/08_UPoint/" target="_blank" rel="noopener">${tx('ミッションでUPを集める', 'Earn UP with missions')}</a>
+      <a class="link-btn" href="https://uko05.github.io/14_GenshinOmikuji/" target="_blank" rel="noopener">${tx('おみくじでUPを集める', 'Earn UP with Omikuji')}</a></div>`);
   }
-  if (notice) list.insertAdjacentHTML('afterbegin', `<p class="need">${esc(notice)}</p>`);
+  if (noticeText) list.insertAdjacentHTML('afterbegin', `<p class="need">${esc(noticeText)}</p>`);
   clearDice(); SEATS.forEach((s, i) => setHand(i, null, 0)); net.fill(0); refreshSeats();
-  banner(me.role === 'admin' ? '卓を選んでください' : 'ただいま準備中です');
+  banner(() => (me.role === 'admin' ? tx('卓を選んでください', 'Choose a table') : tx('ただいま準備中です', 'Coming soon')));
 }
 // 終わった後: 同じレートでもう一度(UPが足りなければトップへ)・トップに戻る
 let lastTable = null;
@@ -1110,7 +1172,7 @@ document.getElementById('again-top').addEventListener('click', () => showStart()
 document.getElementById('again-same').addEventListener('click', () => {
   const t = lastTable;
   if (!t) return showStart();
-  if (me.up < t.line) return showStart(`${t.rate}UP卓に入るには、あと ${(t.line - me.up).toLocaleString()}UP 必要です`);
+  if (me.up < t.line) return showStart(() => tx(`${t.rate}UP卓に入るには、あと ${(t.line - me.up).toLocaleString()}UP 必要です`, `You need ${(t.line - me.up).toLocaleString()} more UP for the ${t.rate} UP table`));
   document.getElementById('end-ov').hidden = true;
   startGame(t);
 });
@@ -1120,7 +1182,8 @@ const leaveBtn = document.getElementById('leave-open');
 const leaveOv = document.getElementById('leave-ov');
 leaveBtn.addEventListener('click', () => {
   if (!token || busy) return;
-  document.getElementById('leave-text').textContent = `残りは自動で振って精算します。ペナルティとして ${(game.rate * 3).toLocaleString()}UP がかかります。退出しますか？`;
+  document.getElementById('leave-text').textContent = tx(`残りは自動で振って精算します。ペナルティとして ${(game.rate * 3).toLocaleString()}UP がかかります。退出しますか？`,
+    `The rest will be thrown automatically and settled. You will pay a penalty of ${(game.rate * 3).toLocaleString()} UP. Leave the game?`);
   leaveOv.hidden = false;
 });
 document.getElementById('leave-no').addEventListener('click', () => { leaveOv.hidden = true; });
@@ -1137,35 +1200,40 @@ const monthKeyNow = () => { const d = new Date(Date.now() + 9 * 3600 * 1000); re
 async function renderRank() {
   document.querySelectorAll('#rank-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === rankTab));
   const mk = monthKeyNow();
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   document.getElementById('rank-desc').textContent = rankTab === 'month'
-    ? `${Number(mk.slice(5))}月の勝ち負けの合計です（10UP卓と100UP卓の合計。入場料は入りません。途中退出のペナルティは入ります）。`
-    : 'これまでの勝ち負けの合計です（10UP卓と100UP卓の合計。入場料は入りません。途中退出のペナルティは入ります）。';
+    ? tx(`${Number(mk.slice(5))}月の勝ち負けの合計です（10UP卓と100UP卓の合計。入場料は入りません。途中退出のペナルティは入ります）。`,
+      `Total win/loss for ${MON[Number(mk.slice(5)) - 1]} (10 UP and 100 UP tables combined; entry fees not included, leave penalties included).`)
+    : tx('これまでの勝ち負けの合計です（10UP卓と100UP卓の合計。入場料は入りません。途中退出のペナルティは入ります）。',
+      'All-time total win/loss (10 UP and 100 UP tables combined; entry fees not included, leave penalties included).');
   const listEl = document.getElementById('rank-list'), meEl = document.getElementById('rank-me');
   if (!rankData) {
-    listEl.innerHTML = '<li class="loading">読み込み中…</li>';
+    listEl.innerHTML = `<li class="loading">${tx('読み込み中…', 'Loading…')}</li>`;
     try { const snap = await getDoc(doc(db, 'chinchiroMeta', 'ranking')); rankData = snap.exists() ? snap.data() : { all: [], month: [] }; } catch (e) { rankData = { all: [], month: [] }; }
   }
   const rows = (rankTab === 'month' && rankData.monthKey !== mk) ? [] : (rankData[rankTab] || []);
   listEl.innerHTML = rows.length ? rows.map((r, i) =>
-    `<li><span class="no">${i + 1}</span><img class="rk-av" src="${esc(avatarUrl(r.game, r.icon))}" alt=""><span class="nm">${esc(r.name || '名無し')}</span><span class="v ${r.v < 0 ? 'neg' : ''}">${fmtUp(r.v)}</span></li>`).join('')
-    : '<li class="loading">まだだれも遊んでいません</li>';
+    `<li><span class="no">${i + 1}</span><img class="rk-av" src="${esc(avatarUrl(r.game, r.icon))}" alt=""><span class="nm">${esc(r.name || tx('名無し', 'No name'))}</span><span class="v ${r.v < 0 ? 'neg' : ''}">${fmtUp(r.v)}</span></li>`).join('')
+    : `<li class="loading">${tx('まだだれも遊んでいません', 'No one has played yet')}</li>`;
   const t = rankData.updatedAt?.toDate?.();
-  document.getElementById('rank-time').textContent = `トップ5は 0・4・8・12・16・20時 に更新${t ? `（${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:00 更新）` : ''}。自分の順位は今の数字です。`;
-  if (!me.oid) { meEl.innerHTML = '<span>ログインすると、自分の順位が出ます</span>'; return; }
+  document.getElementById('rank-time').textContent = tx(`トップ5は 0・4・8・12・16・20時 に更新${t ? `（${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:00 更新）` : ''}。自分の順位は今の数字です。`,
+    `The top 5 updates at 0, 4, 8, 12, 16 and 20 o'clock (JST)${t ? ` (last: ${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:00)` : ''}. Your own rank is live.`);
+  if (!me.oid) { meEl.innerHTML = `<span>${tx('ログインすると、自分の順位が出ます', 'Log in to see your rank')}</span>`; return; }
   const c = me.chinchiro || {};
   const mine = rankTab === 'month' ? (c.monthKey === mk ? (c.monthNet || 0) : 0) : (c.net || 0);
   const played = rankTab === 'month' ? c.monthKey === mk : (c.games || 0) > 0;
-  if (!played) { meEl.innerHTML = `<span>あなた　まだ記録なし</span><span class="v">${fmtUp(0)}</span>`; return; }
-  meEl.innerHTML = '<span>あなた　…</span>';
+  const you = tx('あなた', 'You');
+  if (!played) { meEl.innerHTML = `<span>${you}　${tx('まだ記録なし', 'No record yet')}</span><span class="v">${fmtUp(0)}</span>`; return; }
+  meEl.innerHTML = `<span>${you}　…</span>`;
   try {
     const users = collection(db, 'omikujiUsers');
     const q = rankTab === 'month'
       ? query(users, where('chinchiro.monthKey', '==', mk), where('chinchiro.monthNet', '>', mine))
       : query(users, where('chinchiro.net', '>', mine));
     const above = (await getCountFromServer(q)).data().count;
-    meEl.innerHTML = `<span>あなた　${above + 1}位</span><span class="v ${mine < 0 ? 'neg' : ''}">${fmtUp(mine)}</span>`;
+    meEl.innerHTML = `<span>${you}　${tx(`${above + 1}位`, `#${above + 1}`)}</span><span class="v ${mine < 0 ? 'neg' : ''}">${fmtUp(mine)}</span>`;
   } catch (e) {
-    meEl.innerHTML = `<span>あなた</span><span class="v ${mine < 0 ? 'neg' : ''}">${fmtUp(mine)}</span>`;
+    meEl.innerHTML = `<span>${you}</span><span class="v ${mine < 0 ? 'neg' : ''}">${fmtUp(mine)}</span>`;
   }
 }
 document.getElementById('rank-open').addEventListener('click', () => { renderRank(); rankOv.hidden = false; });
@@ -1176,23 +1244,41 @@ const howtoOv = document.getElementById('howto-ov');
 document.getElementById('howto-open').addEventListener('click', () => { howtoOv.hidden = false; });
 document.getElementById('howto-close').addEventListener('click', () => { howtoOv.hidden = true; });
 howtoOv.addEventListener('click', (e) => { if (e.target === howtoOv) howtoOv.hidden = true; });
-// 言語: うーこの部屋 共通の保存場所(localStorage 'lang')を読み書きして、ほかのサイトと引き継ぐ
-let lang = 'ja';
-try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'ja'; } catch (e) {}
-function setLang(l) {
+// 言語の切り替え: 静的な文字(data-en)・CPUの名前・役・帯・開いている画面を出し直す
+function applyStaticText() {
+  document.querySelectorAll('[data-en]').forEach((el) => {
+    if (el.dataset.ja == null) el.dataset.ja = el.innerHTML;
+    el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.ja;
+  });
+}
+function setLang(l, first = false) {
   lang = l === 'en' ? 'en' : 'ja';
   document.documentElement.lang = lang;
   document.querySelectorAll('#lang-switch button').forEach((x) => x.classList.toggle('on', x.dataset.lang === lang));
   try { localStorage.setItem('lang', lang); } catch (e) {}
+  applyStaticText();
+  applySeatNames();
+  if (first) return;
+  const fu = document.getElementById('foot-up'); if (fu && me.oid) fu.textContent = myUP.toLocaleString();
+  const su = document.getElementById('my-up-start'); if (su) { su.textContent = me.up.toLocaleString(); su.parentElement.hidden = !me.oid; }
+  if (SEATS[0].custom && !me.name) { SEATS[0].name = tx('名無し', 'No name'); seatEls[0].querySelector('.seat-name').textContent = SEATS[0].name; }
+  seatHands.forEach((h, i) => { const el = seatEls[i].querySelector('.seat-hand'); el.textContent = h ? handLabel(h) : ''; });
+  seatEls.forEach((el, i) => { el.querySelector('.seat-up').innerHTML = seatValueText(i); });   // 精算の途中でも数字は動かさない
+  if (typeof bannerSrc === 'function') bannerEl.innerHTML = bannerSrc();
+  if (!document.getElementById('start-ov').hidden) showStart(startNotice);
+  if (!document.getElementById('end-ov').hidden) renderEnd();
+  if (!rankOv.hidden) renderRank();
+  if (!leaveOv.hidden && game) document.getElementById('leave-text').textContent = tx(`残りは自動で振って精算します。ペナルティとして ${(game.rate * 3).toLocaleString()}UP がかかります。退出しますか？`,
+    `The rest will be thrown automatically and settled. You will pay a penalty of ${(game.rate * 3).toLocaleString()} UP. Leave the game?`);
 }
-setLang(lang);
+setLang(lang, true);
 document.querySelectorAll('#lang-switch button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 ['pointerdown', 'pointerup'].forEach((t) => ['rank-open', 'rank-ov', 'howto-open', 'howto-ov', 'lang-switch', 'foot', 'leave-open', 'leave-ov', 'start-ov', 'end-ov'].forEach((id) =>
   document.getElementById(id)?.addEventListener(t, (e) => e.stopPropagation())));
 
 // ===================== 最初に: ログイン → おみくじのID → 持ちUP・名前・アイコン → 途中のゲーム =====================
 async function boot() {
-  banner('読み込み中…');
+  banner(() => tx('読み込み中…', 'Loading…'));
   const user = await new Promise((res) => { const off = onAuthStateChanged(auth, (u) => { off(); res(u); }); });
   me.uid = user ? user.uid : null;
   if (me.uid) {
@@ -1253,7 +1339,7 @@ stage.addEventListener('pointermove', (ev) => {
   const hx = (a) => x1 - Math.cos(ang + a) * 16, hy = (a) => y1 - Math.sin(ang + a) * 16;
   aim.innerHTML = `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><polygon points="${x1},${y1} ${hx(0.45)},${hy(0.45)} ${hx(-0.45)},${hy(-0.45)}" fill="${c}"/>`;
   powerEl.style.display = 'block';
-  powerEl.innerHTML = `勢い <b style="color:${c}">${Math.round(p * 100)}%</b>`;
+  powerEl.innerHTML = `${tx('勢い', 'Power')} <b style="color:${c}">${Math.round(p * 100)}%</b>`;
 });
 function endDrag(ev) {
   if (!drag) return;

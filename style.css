@@ -200,3 +200,8 @@
   .seat-up .gnet { margin-left: 2px; font-weight: bold; color: var(--muted); }
   .seat-up .gnet.plus { color: var(--win); }
   .seat-up .gnet.minus { color: var(--lose); }
+  .oya-token.en { font-size: 0.6rem; }
+  html[lang="en"] .seat-name { font-size: 0.8rem; letter-spacing: 0; }
+  @media (max-width: 420px) { html[lang="en"] .seat-name { font-size: 0.72rem; } }
+  html[lang="en"] .seat .oya { display: none; } html[lang="en"] .seat.is-oya .oya { display: inline-block; }
+  html[lang="en"] .seat .oya { font-size: 0.56rem; padding: 1px 4px; }
