@@ -1095,7 +1095,7 @@ async function startGame(t) {
   // UP交換所の品の残り(サーバーと同じ決まりで、画面の表示だけ先に減らす)
   if (useAuto) me.perks.autoGames = Math.max(0, (Number(me.perks.autoGames) || 0) - 1);
   const bk = t.rate === 10 ? 'boost10' : t.rate === 100 ? 'boost100' : null;
-  if (bk && (Number(me.chinchiro?.games) || 0) >= 3 && (Number(me.perks[bk]) || 0) > 0) me.perks[bk] -= 1;
+  if (bk && (Number(me.chinchiro?.[`games${t.rate}`]) || 0) >= 3 && (Number(me.perks[bk]) || 0) > 0) me.perks[bk] -= 1;
   await beginFromServer(r, t);
 }
 async function beginFromServer(r, t) {
@@ -1144,6 +1144,7 @@ function finishGame(fin, left = false) {
   me.up = myUP;
   const c = me.chinchiro || {}, mk = monthKeyNow();
   c.net = (c.net || 0) + fin.rankNet; c.games = (c.games || 0) + 1;
+  if (game?.rate === 10 || game?.rate === 100) c[`games${game.rate}`] = (c[`games${game.rate}`] || 0) + 1;
   if (c.monthKey === mk) c.monthNet = (c.monthNet || 0) + fin.rankNet; else { c.monthKey = mk; c.monthNet = fin.rankNet; }
   me.chinchiro = c;
   endInfo = { total: fin.delta - (game?.fee || 0), left, busted: game.busted, net0: game.net[0], fee: game.fee, penalty: fin.penalty || 0, up: myUP };
